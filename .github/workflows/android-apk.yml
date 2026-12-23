@@ -44,7 +44,19 @@ jobs:
             exit 1
           fi
           export FIRMA="$RUNNER_TEMP/firma.jks"
-          printf '%s' "$TALLER_FIRMA" | tr -d ' \r\n' | base64 -d > "$FIRMA"
+          # Explica qué tiene mal cada secreto, sin mostrar su contenido.
+          T=$(printf '%s' "$TALLER_FIRMA" | tr -d '[:space:]')
+          RAROS=$(printf '%s' "$T" | tr -d 'A-Za-z0-9+/=' | wc -m)
+          if ! printf '%s' "$T" | base64 -d > "$FIRMA" 2> /dev/null; then
+            echo "::error::TALLER_FIRMA no se pegó bien: tiene ${#T} caracteres, y $RAROS no deberían estar. Vuelve a copiar el archivo completo."
+            exit 1
+          fi
+          FIRMA_CLAVE=$(printf '%s' "$FIRMA_CLAVE" | tr -d '[:space:]'); export FIRMA_CLAVE
+          echo "::add-mask::$FIRMA_CLAVE"
+          if ! keytool -list -keystore "$FIRMA" -storepass:env FIRMA_CLAVE > /dev/null 2>&1; then
+            echo "::error::La firma (${#T} caracteres) no abre con TALLER_FIRMA_CLAVE (${#FIRMA_CLAVE} caracteres). Uno de los dos secretos está incompleto o cambiado."
+            exit 1
+          fi
           ./android/build.sh
 
       # Enlace fijo: https://github.com/<usuario>/<repo>/releases/latest/download/MiTaller.apk
