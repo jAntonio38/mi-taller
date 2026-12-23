@@ -1,0 +1,10 @@
+node_modules/
+dist/
+android/out/
+*.apk
+*.idsig
+.DS_Store
+
+# Firma del APK: solo en los secretos de GitHub, nunca en el código.
+*.jks
+firma*.txt

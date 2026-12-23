@@ -1,0 +1,7 @@
+{
+  "name": "mi-taller",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/check-elm327.js"
+  }
+}

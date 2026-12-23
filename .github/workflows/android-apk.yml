@@ -1,0 +1,60 @@
+name: APK de Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Comprobar el código
+        run: npm run check
+
+      - name: SDK de Android
+        run: |
+          M="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$M" --licenses > /dev/null || true
+          "$M" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+
+      # La firma vive en los secretos de GitHub, nunca en el código. Sin ella no se publica nada:
+      # un APK con otra firma no se podría instalar encima y se perderían los datos.
+      - name: Compilar y firmar el APK
+        env:
+          TALLER_FIRMA: ${{ secrets.TALLER_FIRMA }}
+          FIRMA_CLAVE: ${{ secrets.TALLER_FIRMA_CLAVE }}
+          VERSION: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$TALLER_FIRMA" ] || [ -z "$FIRMA_CLAVE" ]; then
+            echo "::error::Faltan los secretos TALLER_FIRMA y TALLER_FIRMA_CLAVE (Settings, Secrets and variables, Actions)."
+            exit 1
+          fi
+          export FIRMA="$RUNNER_TEMP/firma.jks"
+          printf '%s' "$TALLER_FIRMA" | tr -d ' \r\n' | base64 -d > "$FIRMA"
+          ./android/build.sh
+
+      # Enlace fijo: https://github.com/<usuario>/<repo>/releases/latest/download/MiTaller.apk
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima-version --cleanup-tag --yes || true
+          gh release create ultima-version MiTaller.apk \
+            --target "${{ github.sha }}" \
+            --title "Mi taller (versión ${{ github.run_number }})" \
+            --notes "**[Descargar MiTaller.apk](https://github.com/${{ github.repository }}/releases/latest/download/MiTaller.apk)** (también está abajo, en Assets). Compilado el $(date -u +'%d/%m/%Y %H:%M') UTC." \
+            --latest
