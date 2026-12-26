@@ -3,7 +3,7 @@ const NAT=!!window.Android;
 const Dev=NAT?window.Android:{
   load:()=>localStorage.getItem('mitaller-datos')||'',
   save:s=>{try{localStorage.setItem('mitaller-datos',s);return true}catch{return false}},
-  getPref:()=>'',setPref(){},close(){},
+  getPref:()=>'',setPref(){},close(){},awake(){},updState(){},updDownload(){Dev.open(APK_URL)},updCancel(){},updInstall(){},
   copy:s=>navigator.clipboard.writeText(s),
   open:u=>{window.open(u,'_blank','noopener')},
   backup(s){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='mi-taller-copia.json';a.click()},

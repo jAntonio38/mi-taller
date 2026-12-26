@@ -26,6 +26,7 @@ public class Main extends Activity {
   Runnable afterPermission;
   String backupText, dictField;
   Link link;
+  Updater upd;
   static long lastCrash = -100000;
   final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -33,6 +34,7 @@ public class Main extends Activity {
     super.onCreate(b);
     BluetoothManager m = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
     bt = m == null ? null : m.getAdapter();
+    upd = new Updater(this, o -> emit("upd", o));
     web = new WebView(this);
     web.setFitsSystemWindows(true);
     setContentView(web);
@@ -99,6 +101,7 @@ public class Main extends Activity {
       if (res == RESULT_OK && r != null) r.run(); else emit("error", "Enciende el Bluetooth para conectar el escáner.");
       return;
     }
+    if (c == Updater.ALLOW) { upd.allowed(); return; }
     if (c == 5) {
       ArrayList<String> t = i == null ? null : i.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
       if (res == RESULT_OK && t != null && !t.isEmpty()) try { emit("dictado", new JSONObject().put("field", dictField).put("text", t.get(0))); } catch (JSONException e) { /* no pasa */ }
@@ -289,6 +292,14 @@ public class Main extends Activity {
       try { l.write((c + "\r").getBytes(StandardCharsets.US_ASCII)); } catch (IOException e) { lost(l); }
     }
     @JavascriptInterface public void close() { ui.post(() -> { afterPermission = null; if (searching) { searching = false; bt.cancelDiscovery(); } drop(); }); }
+    @JavascriptInterface public void updState() { upd.state(); }
+    @JavascriptInterface public void updDownload() { ui.post(upd::download); }
+    @JavascriptInterface public void updCancel() { upd.cancel(); }
+    @JavascriptInterface public void updInstall() { ui.post(() -> upd.install(true)); }
+    /** Mientras se ve el tablero, la pantalla no se apaga. */
+    @JavascriptInterface public void awake(boolean on) {
+      ui.post(() -> { if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+    }
     @JavascriptInterface public void dictate(String field) {
       dictField = field;
       ui.post(() -> {

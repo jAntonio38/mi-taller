@@ -13,9 +13,14 @@ function decodeDTC(raw,can,mode=0x43){const ps=payloads(raw,can),out=[];let ok=f
   for(const p of ps){if(p[0]!==mode)continue;ok=true;const h=can?p.slice(2,2+2*p[1]):p.slice(1);
     for(let i=0;i+1<h.length;i+=2){const v=h[i]*256+h[i+1];if(v)out.push('PCBU'[v>>14]+((v>>12)&3)+(v&0xfff).toString(16).toUpperCase().padStart(3,'0'))}}
   return{ok:ok&&!ps.bad,codes:[...new Set(out)]}}
-function decodePID(raw,can,pid){const p=payloads(raw,can).find(b=>b[0]===0x41&&b[1]===pid);if(!p)return null;const a=p[2],c=p[3];
-  return pid===0x0c?(a*256+c)/4:pid===0x05?a-40:pid===0x04?a*100/255:a}
-const sim={codes:'7E8 06 43 02 03 01 01 71',ask(c){const r=Math.random(),h=n=>Math.round(n).toString(16).toUpperCase().padStart(2,'0');
-  if(c==='03')return this.codes;if(c==='07')return '7E8 02 47 00';if(c==='04'){this.codes='7E8 02 43 00';return '7E8 01 44'}
-  if(c==='010C'){const v=Math.round((760+r*90)*4);return '7E8 04 41 0C '+h(v>>8)+' '+h(v&255)}
-  return {'0105':'7E8 03 41 05 '+h(128+r*3),'0104':'7E8 03 41 04 '+h(50+r*12),'010D':'7E8 03 41 0D 00'}[c]||'NO DATA'}};
+function decodePID(raw,can,pid){const p=payloads(raw,can).find(b=>b[0]===0x41&&b[1]===pid&&b.length>2),d=PIDS[pid.toString(16).toUpperCase().padStart(2,'0')];
+  if(!p||!d||p.length<2+d.f.length)return null;const v=d.f(p[2],p[3]);return Number.isFinite(v)?v:null}
+/* Auto de práctica: marcha mínima y un acelerón cada pocos segundos */
+const sim={codes:'7E8 06 43 02 03 01 01 71',rpm(){const t=Date.now()/1000%9;return 780+Math.sin(t*9)*15+(t>4&&t<7?3600*Math.sin((t-4)/3*Math.PI):0)},
+  ask(c0){const c=/^01..1$/.test(c0)?c0.slice(0,4):c0,h=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).toUpperCase().padStart(2,'0'),r=this.rpm(),g=(r-780)/3600;
+    if(c==='03')return this.codes;if(c==='07')return '7E8 02 47 00';if(c==='04'){this.codes='7E8 02 43 00';return '7E8 01 44'}
+    if(c==='0101')return '7E8 06 41 01 '+(this.codes.length>12?'82':'00')+' 07 65 04';if(c==='0100')return '7E8 06 41 00 1E 3F 80 03';if(c==='0120')return '7E8 06 41 20 00 02 00 00';if(c==='ATRV')return '14.1V';
+    if(c==='010C'){const v=Math.round(r*4);return '7E8 04 41 0C '+h(v>>8)+' '+h(v&255)}
+    if(c==='0110'){const v=Math.round((3+g*60)*100);return '7E8 04 41 10 '+h(v>>8)+' '+h(v&255)}
+    const v={'05':131,'04':50+g*130,'0D':0,'11':38+g*150,'0B':34+g*60,'0E':148+g*30,'06':130,'07':126,'0F':74,'2F':150}[c.slice(2)];
+    return v==null?'NO DATA':'7E8 03 41 '+c.slice(2)+' '+h(v)}};

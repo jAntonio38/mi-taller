@@ -3,6 +3,13 @@ const APP_VERSION='';
 const REPO='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
+  ['4','26 dic 2026',[
+    'Tablero nuevo: la aureola se enciende con las revoluciones, en tiempo real, con gráfica y máximo.',
+    'Más datos del auto: batería, acelerador, flujo de aire, ajustes de combustible y otros, según lo que tenga cada uno.',
+    'Animación al conectar, con los pasos: Bluetooth, escáner y auto.',
+    'Al borrar fallas se quitan de la pantalla y la app vuelve a leer el auto para confirmar.',
+    'Más códigos explicados en español.',
+    'La app se actualiza desde aquí mismo, sin pasar por el navegador.']],
   ['1','23 dic 2026',[
     'Órdenes, historial por placas y cotizaciones para WhatsApp.',
     'Escáner ELM327 por Bluetooth: lee y borra fallas, y prepara la pregunta para la IA.',
