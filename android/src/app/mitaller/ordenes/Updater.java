@@ -101,7 +101,7 @@ class Updater {
       } catch (Exception e) {
         busy = false; p.delete();
         if (cancelled) tell("idle");
-        else tell("failed", "why", e instanceof java.net.UnknownHostException ? "No hay internet" : e.getMessage() == null ? "Falló la descarga" : e.getMessage());
+        else tell("failed", "why", e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException || e instanceof java.net.SocketTimeoutException ? "No hay buena conexión a internet" : e.getMessage() == null ? "Falló la descarga" : e.getMessage());
       }
     });
   }
