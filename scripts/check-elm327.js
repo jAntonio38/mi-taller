@@ -1,6 +1,6 @@
 // Comprueba que las respuestas del escáner se lean bien. Uso: npm run check
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
-const c=vm.createContext({});for(const f of['pids','elm327','dtc'])vm.runInContext(fs.readFileSync(path.join(__dirname,`../helpers/${f}.js`),'utf8'),c);
+const c=vm.createContext({});for(const f of['pids','elm327','dtc','revision'])vm.runInContext(fs.readFileSync(path.join(__dirname,`../helpers/${f}.js`),'utf8'),c);
 const eq=(js,v)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(vm.runInContext(js,c))),v,js);
 eq(String.raw`decodeDTC('7E8 04 43 01 03 01\r\r',true)`,{ok:true,codes:['P0301']});
 eq(String.raw`decodeDTC('7E8 02 43 00\r',true)`,{ok:true,codes:[]});
@@ -19,4 +19,19 @@ eq(`decodePID('7E8 03 41 06 80',true,6)`,0);eq(`decodeVolt('13.8V')`,13.8);eq(`d
 eq(`[...decodeMask('7E8064100001800016',true,0)].length`,0);eq(`[...decodeMask('7E806410008180001',true,0)]`,['05','0C','0D','20']);
 eq(`decodeMil('7E8 06 41 01 82 07 65 04',true)`,true);eq(`decodeMil('7E8 06 41 01 00 07 65 04',true)`,false);
 for(const k of['P0341','P0449','P0742','P0308','U0101'])assert(!/^Código/.test(vm.runInContext(`dtc('${k}')`,c)),k);
+// Sensores de oxígeno: qué banco y posición les toca, y el mejor formato
+eq(`o2Pids(new Set(['13','14','15','18','19'])).map(k=>PIDS[k].n)`,['O2 antes B1','O2 después B1','O2 antes B2','O2 después B2']);
+eq(`o2Pids(new Set(['1D','14','15','16','17'])).map(k=>PIDS[k].l.slice(-7))`,['banco 1','banco 1','banco 2','banco 2']);
+eq(`o2Pids(new Set(['13','14','34','15']))`,['34','15']);eq(`decodePID('7E8 06 41 34 80 00 80 00',true,0x34)`,1);eq(`decodePID('7E8 04 41 15 90 FF',true,0x15)`,0.72);
+eq(`[1,2,4,8,16,0].map(v=>PIDS['03'].t(v)+PIDS['03'].ojo(v))`,['Abierto','Cerrado','Abierto','AbiertoCon falla','CerradoCon falla','Apagado']);
+// Verificación: catalizador y EVAP pendientes
+eq(`decodeMon('7E8 06 41 01 00 07 65 05',true).filter(x=>x.falta).map(x=>x.n)`,['Catalizador','Vapores de gasolina (EVAP)']);eq(`decodeMon('7E8 06 41 01 00 07 65 05',true).length`,7);eq(`decodeMon('NO DATA',true)`,null);
+eq(`decodeMon('7E8 06 41 01 00 0F 40 40',true).filter(x=>x.falta).map(x=>x.n)`,['Filtro de partículas']);
+// VIN en CAN y en protocolos anteriores
+eq(String.raw`decodeVin('7E8 10 14 49 02 01 31 44 34\r7E8 21 47 50 30 30 52 35 35\r7E8 22 42 31 32 33 34 35 36',true)`,'1D4GP00R55B123456');
+eq(String.raw`decodeVin('49 02 01 00 00 00 31\r49 02 02 44 34 47 50\r49 02 03 30 30 52 35\r49 02 04 35 42 31 32\r49 02 05 33 34 35 36',false)`,'1D4GP00R55B123456');
+eq(`decodeVin('NO DATA',true)`,'');eq(`decodeText(sim.ask('0904'),true,4,16)`,['PRACTICA-V1']);
+// Cuadro congelado y permanentes
+eq(`freezeDtc('7E8 05 42 02 00 03 41',true)`,'P0341');eq(`freezeDtc('7E8 05 42 02 00 00 00',true)`,'');eq(`decodePID('7E8 05 42 0C 00 0C 80',true,0x0c,0x42)`,800);eq(`decodePID('7E8 04 42 05 00 7B',true,5,0x42)`,83);
+eq(`decodeDTC('7E8 04 4A 01 03 41',true,0x4A)`,{ok:true,codes:['P0341']});
 console.log('Lector del escáner: bien');

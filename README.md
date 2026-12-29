@@ -12,6 +12,7 @@ La descarga está en **Releases**: `MiTaller.apk`. Funciona desde Android 8.
 - Escáner OBD2 con adaptadores ELM327, Bluetooth clásico o BLE: fallas, datos en vivo y borrado. Trae un modo de práctica.
 - Prepara la pregunta para Claude, o la búsqueda en Google, sin placas ni datos del cliente.
 - Tablero en vivo: revoluciones en tiempo real y los demás datos que tenga cada auto.
+- Revisión: cuadro congelado, pruebas de emisiones para la verificación, códigos permanentes, VIN y software.
 - Copia de seguridad, y actualización desde la propia app.
 
 Los datos se guardan solo en el teléfono.

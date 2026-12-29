@@ -3,6 +3,13 @@ const APP_VERSION='';
 const REPO='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
+  ['5','29 dic 2026',[
+    'Sección «Mezcla y oxígeno»: sensores de oxígeno, control de mezcla (abierto o cerrado) y ajustes de los dos bancos.',
+    'Posición del pedal, para compararla con el acelerador.',
+    'Cuadro congelado: cómo iba el motor cuando se registró la falla. Se guarda en la orden.',
+    'Verificación: qué pruebas de emisiones ya terminó el auto y cuáles faltan.',
+    'Número de serie (VIN) y software. Si el auto ya está en el taller, la app lo reconoce.',
+    'Códigos permanentes, en los autos que los tienen.']],
   ['4','26 dic 2026',[
     'Tablero nuevo: la aureola se enciende con las revoluciones, en tiempo real, con gráfica y máximo.',
     'Más datos del auto: batería, acelerador, flujo de aire, ajustes de combustible y otros, según lo que tenga cada uno.',
