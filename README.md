@@ -42,6 +42,14 @@ ninguna marca. Usa [three.js](https://threejs.org) 0.160 (licencia MIT), incluid
 `helpers/vin.js` consulta [vPIC](https://vpic.nhtsa.dot.gov/api/), la base pública de la NHTSA, solo con los primeros 11
 caracteres del VIN: el número de serie de cada auto no sale del teléfono.
 
+## La voz
+
+Son 38 frases grabadas con ElevenLabs en dos voces, «Leticia» y «Juan», en `static/voz/`. Se reproducen sin internet y sin
+gastar créditos. Para agregar o cambiar frases: se editan en `scripts/voz/frases.json`, se graban seguidas con
+`<break time="1.5s" />` entre ellas y se cortan con `scripts/voz/cortar.py`.
+
+## Logos
+
 Los logos de `components/brands.js` vienen de [Simple Icons](https://simpleicons.org) y son marcas de sus dueños; solo se usan para
 reconocer el auto. Las marcas que no están llevan una insignia con su inicial.
 

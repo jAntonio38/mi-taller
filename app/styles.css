@@ -57,3 +57,4 @@ details.sec[open]{padding-bottom:18px}ol{padding-left:24px;margin:8px 0}ol li{ma
 .hoja{position:fixed;inset:0;z-index:15;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:velo .2s}.hoja>div{background:#241214;color:#fff;width:100%;max-width:640px;max-height:84vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:sube .28s cubic-bezier(.2,.8,.3,1)}
 @keyframes velo{from{opacity:0}}@keyframes sube{from{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.hoja,.hoja>div{animation:none}}
+#mute{display:none;width:46px;min-height:46px;padding:0;border-radius:50%}.noche #mute{display:inline-flex}#mute svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mute .off,#mute.no .on{display:none}#mute.no .off{display:inline}

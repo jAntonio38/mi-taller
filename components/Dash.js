@@ -27,7 +27,7 @@ function dashRun(sweep){cancelAnimationFrame(LIVE.raf);const bars=document.getEl
     const v=LIVE.v['0C'],old=Date.now()-(LIVE.at['0C']||0)>3000;let show;
     LIVE.shown+=((old?0:v||0)-LIVE.shown)*(1-Math.exp(-dt/90));show=LIVE.shown;
     if(t0){const k=(now-t0)/1100;if(k>=1)t0=0;else show=RPM_MAX*Math.sin(k*Math.PI)}   // como los relojes al abrir el switch
-    const n=Math.round(Math.min(1,show/RPM_MAX)*BARS);if(n!==lit){const a=Math.min(n,lit<0?0:lit),b=lit<0?BARS:Math.max(n,lit);for(let i=a;i<b;i++)B[i].classList.toggle('on',i<n);lit=n;aro.style.opacity=.35+.65*n/BARS}
+    const n=Math.round(Math.max(0,Math.min(1,show/RPM_MAX))*BARS);if(n!==lit){const a=Math.min(n,lit<0?0:lit),b=lit<0?BARS:Math.max(n,lit);for(let i=a;i<b;i++)B[i].classList.toggle('on',i<n);lit=n;aro.style.opacity=.35+.65*n/BARS}
     const txt=t0?'':v==null||old?'–':String(Math.round(show/10)*10);if(R.textContent!==txt)R.textContent=R2.textContent=txt;const pk=String(Math.round(LIVE.peak));if(P.textContent!==pk)P.textContent=pk;
     if(now-last>50){last=now;const T=LIVE.trace,N=300;T.push(old?null:LIVE.shown);if(T.length>N)T.splice(0,T.length-N);
       if(cv.clientWidth!==W)size();const top=Math.max(2000,...T)*1.1,x=i=>W-(T.length-1-i)*W/(N-1),y=r=>H-3-r/top*(H-8);

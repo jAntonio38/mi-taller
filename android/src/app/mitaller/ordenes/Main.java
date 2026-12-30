@@ -39,6 +39,7 @@ public class Main extends Activity {
     web.setFitsSystemWindows(true);
     setContentView(web);
     web.getSettings().setJavaScriptEnabled(true);
+    web.getSettings().setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Bridge(), "Android");
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {

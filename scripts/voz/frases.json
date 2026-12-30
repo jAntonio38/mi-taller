@@ -1,0 +1,154 @@
+[
+ {
+  "key": "hola",
+  "say": "Hola. Soy la voz de Mi taller."
+ },
+ {
+  "key": "buscando",
+  "say": "Buscando el escáner."
+ },
+ {
+  "key": "conectando",
+  "say": "Conectando."
+ },
+ {
+  "key": "conectado",
+  "say": "Auto conectado."
+ },
+ {
+  "key": "practica",
+  "say": "Modo de práctica."
+ },
+ {
+  "key": "noescaner",
+  "say": "No encontré el escáner."
+ },
+ {
+  "key": "noconecta",
+  "say": "No se pudo conectar."
+ },
+ {
+  "key": "nocontesta",
+  "say": "El auto no contesta. Revisa que el switch esté abierto."
+ },
+ {
+  "key": "perdida",
+  "say": "Se perdió la conexión."
+ },
+ {
+  "key": "desconectado",
+  "say": "Escáner desconectado."
+ },
+ {
+  "key": "reconocido",
+  "say": "Reconocí este auto. Ya está en el taller."
+ },
+ {
+  "key": "leyendo",
+  "say": "Buscando fallas."
+ },
+ {
+  "key": "sinfallas",
+  "say": "El auto no tiene fallas guardadas."
+ },
+ {
+  "key": "n1",
+  "say": "Un código encontrado."
+ },
+ {
+  "key": "n2",
+  "say": "Dos códigos encontrados."
+ },
+ {
+  "key": "n3",
+  "say": "Tres códigos encontrados."
+ },
+ {
+  "key": "n4",
+  "say": "Cuatro códigos encontrados."
+ },
+ {
+  "key": "n5",
+  "say": "Cinco códigos encontrados."
+ },
+ {
+  "key": "n6",
+  "say": "Seis códigos encontrados."
+ },
+ {
+  "key": "n7",
+  "say": "Siete códigos encontrados."
+ },
+ {
+  "key": "n8",
+  "say": "Ocho códigos encontrados."
+ },
+ {
+  "key": "n9",
+  "say": "Nueve códigos encontrados."
+ },
+ {
+  "key": "n10",
+  "say": "Diez códigos encontrados."
+ },
+ {
+  "key": "muchos",
+  "say": "Más de diez códigos encontrados."
+ },
+ {
+  "key": "noleyo",
+  "say": "No pude leer las fallas. Intenta otra vez."
+ },
+ {
+  "key": "seguro",
+  "say": "¿Seguro que quieres borrar las fallas?"
+ },
+ {
+  "key": "borrando",
+  "say": "Borrando fallas."
+ },
+ {
+  "key": "comprobando",
+  "say": "Comprobando."
+ },
+ {
+  "key": "limpio",
+  "say": "Fallas borradas. El auto quedó limpio."
+ },
+ {
+  "key": "borradas",
+  "say": "Fallas borradas."
+ },
+ {
+  "key": "volvieron",
+  "say": "Las fallas volvieron a salir. El problema sigue."
+ },
+ {
+  "key": "permanentes",
+  "say": "Fallas borradas. Solo quedan códigos permanentes."
+ },
+ {
+  "key": "noborro",
+  "say": "El auto no aceptó borrar las fallas."
+ },
+ {
+  "key": "caliente",
+  "say": "Cuidado. El motor está muy caliente."
+ },
+ {
+  "key": "bateria",
+  "say": "Atención. Revisa la batería y el alternador."
+ },
+ {
+  "key": "grabando",
+  "say": "Grabando."
+ },
+ {
+  "key": "marca",
+  "say": "Momento marcado."
+ },
+ {
+  "key": "guardada",
+  "say": "Grabación guardada."
+ }
+]
