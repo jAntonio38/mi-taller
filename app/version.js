@@ -1,8 +1,16 @@
 // Datos de la versión. android/build.sh pone el número y el repositorio al compilar en GitHub.
 const APP_VERSION='';
 const REPO='';
+// Nombre de la prueba (por ejemplo «7a»), solo en las versiones que no se publican.
+const PRUEBA='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
+  ['7','en prueba',[
+    'El auto en 3D: sale el tipo de carrocería, se gira con el dedo y se ve por dentro, con la zona de cada falla iluminada.',
+    'Datos del auto por su VIN: marca, modelo, año, motor y más. Se pueden pasar a la orden con un toque.',
+    'Sección «Gráfica»: hasta tres datos a la vez, en tiempo real.',
+    'Grabaciones: marca el momento de la falla, guárdala en la orden y revísala después.',
+    'La verificación se explica mejor: pendiente no significa falla.']],
   ['6','30 dic 2026',[
     'Número de serie (VIN) también en autos General Motors de los noventa y principios de los dos mil. Si el auto no lo entrega, la app lo dice.',
     'Al borrar fallas, la app confirma también en autos que no contestan cuando ya no hay códigos.',

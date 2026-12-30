@@ -292,6 +292,20 @@ public class Main extends Activity {
       try { l.write((c + "\r").getBytes(StandardCharsets.US_ASCII)); } catch (IOException e) { lost(l); }
     }
     @JavascriptInterface public void close() { ui.post(() -> { afterPermission = null; if (searching) { searching = false; bt.cancelDiscovery(); } drop(); }); }
+    /** Consulta la base pública de la NHTSA. Solo acepta los 11 caracteres que describen el modelo. */
+    @JavascriptInterface public void vin(String v) {
+      if (!v.matches("[A-HJ-NPR-Z0-9]{11}")) return;
+      new Thread(() -> {
+        String t = "";
+        java.net.HttpURLConnection h = null;
+        try {
+          h = (java.net.HttpURLConnection) new java.net.URL("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + v + "?format=json").openConnection();
+          h.setConnectTimeout(12000); h.setReadTimeout(15000);
+          if (h.getResponseCode() == 200) try (InputStream in = h.getInputStream()) { t = new String(all(in), StandardCharsets.UTF_8); }
+        } catch (IOException e) { t = ""; } finally { if (h != null) h.disconnect(); }
+        try { emit("vin", new JSONObject().put("q", v).put("t", t)); } catch (JSONException e) { /* no pasa */ }
+      }).start();
+    }
     @JavascriptInterface public void updState() { upd.state(); }
     @JavascriptInterface public void updDownload() { ui.post(upd::download); }
     @JavascriptInterface public void updCancel() { upd.cancel(); }

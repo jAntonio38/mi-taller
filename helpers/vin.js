@@ -1,0 +1,30 @@
+// Qué auto es, a partir del VIN. Se consulta la base pública de la NHTSA (Estados Unidos) solo con los primeros 11
+// caracteres, que describen el modelo: el número de serie de ese auto en particular no se manda.
+const VIN_MAKES={'1GM':'Pontiac','2G2':'Pontiac','1G2':'Pontiac','3G2':'Pontiac','1G1':'Chevrolet','2G1':'Chevrolet','3G1':'Chevrolet','1GC':'Chevrolet','3GC':'Chevrolet','1GN':'Chevrolet','3GN':'Chevrolet','KL1':'Chevrolet','1GT':'GMC','1GK':'GMC','3N1':'Nissan','3N6':'Nissan','3N8':'Nissan','1N4':'Nissan','1N6':'Nissan','5N1':'Nissan','JN1':'Nissan','JN8':'Nissan','3VW':'Volkswagen','9BW':'Volkswagen','WVW':'Volkswagen','WV2':'Volkswagen','1FA':'Ford','1FM':'Ford','1FT':'Ford','3FA':'Ford','2FM':'Ford','1HG':'Honda','2HG':'Honda','3HG':'Honda','JHM':'Honda','5FN':'Honda','JTD':'Toyota','4T1':'Toyota','2T1':'Toyota','5TD':'Toyota','JTE':'Toyota','JTM':'Toyota','3TM':'Toyota','JM1':'Mazda','3MZ':'Mazda','KMH':'Hyundai','KNA':'Kia','KND':'Kia','3KP':'Kia','VSS':'SEAT','VF1':'Renault','1C3':'Chrysler','2C3':'Chrysler','1C4':'Jeep','1J4':'Jeep','1J8':'Jeep','WBA':'BMW','JS2':'Suzuki','MA3':'Suzuki'};
+/* El año se repite cada 30: solo se dice si queda una opción con OBD2 (1996 en adelante) */
+function vinYear(v,now=new Date().getFullYear()){const i='ABCDEFGHJKLMNPRSTVWXY123456789'.indexOf(v[9]);if(i<0)return '';const o=[1980+i,2010+i].filter(y=>y>=1996&&y<=now+1);return o.length===1?String(o[0]):''}
+const capital=s=>String(s||'').toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+const VIN_MARCA={BMW:'BMW',GMC:'GMC',MINI:'MINI',SEAT:'SEAT',RAM:'RAM'};
+const BODY=[[/minivan/i,'minivan'],[/pickup/i,'pickup'],[/cargo van|step van|^van|incomplete.*van/i,'van'],[/hatchback|liftback|notchback/i,'hatchback'],[/sport utility|crossover|SUV/i,'suv'],[/coupe|convertible|cabriolet|roadster/i,'deportivo'],[/wagon/i,'suv'],[/sedan|saloon/i,'sedan']];
+const bodyType=s=>(BODY.find(b=>b[0].test(s||''))||[])[1]||'';
+/* Si no hay datos, se intenta por el nombre que escribió la persona */
+const NAMES=[['minivan',/montana|caravan|voyager|town.?&?.?country|sienna|odyssey|quest|venture|uplander|windstar|freestar|sedona|villager/],['pickup',/pick.?up|np ?300|frontier|hilux|tacoma|tundra|ranger|lobo|f-?1\d0|f-?250|silverado|cheyenne|sierra|colorado|s-?10|ram ?\d|dakota|saveiro|l200|tornado|estaquitas|amarok/],['van',/urvan|hiace|express|transit|sprinter|econoline|transporter|crafter|partner|kangoo|promaster|van\b/],['suv',/suv|x-?trail|kicks|rogue|pathfinder|cr-?v|hr-?v|br-?v|rav ?4|highlander|avanza|trax|tracker|captiva|equinox|tahoe|suburban|trailblazer|blazer|escape|explorer|expedition|ecosport|edge|bronco|cherokee|compass|patriot|liberty|journey|tucson|creta|santa fe|sportage|sorento|seltos|tiguan|touareg|taos|t-?cross|cx-?\d|duster|koleos|outlander|ateca|arona/],['deportivo',/mustang|camaro|corvette|challenger|coupe|convertible|miata|mx-?5|eclipse|370z|350z/],['hatchback',/hatch|march|micra|spark|beat|matiz|gol\b|golf|polo|ibiza|leon|fit\b|yaris hb|i10|swift|clio|sandero|207|208|206|chevy|corsa|focus hb|fiesta hb|mazda ?2|note/]];
+const guessType=s=>(NAMES.find(n=>n[1].test(String(s||'').toLowerCase()))||[])[0]||'';
+const FUEL={Gasoline:'Gasolina',Diesel:'Diésel',Electric:'Eléctrico','Flexible Fuel Vehicle (FFV)':'Flexible: gasolina o etanol','Compressed Natural Gas (CNG)':'Gas natural'};
+const PAIS=[[/UNITED STATES/,'Estados Unidos'],[/MEXICO/,'México'],[/JAPAN/,'Japón'],[/GERMANY/,'Alemania'],[/KOREA/,'Corea del Sur'],[/BRAZIL/,'Brasil'],[/SPAIN/,'España'],[/CANADA/,'Canadá'],[/UNITED KINGDOM/,'Reino Unido'],[/ITALY/,'Italia'],[/FRANCE/,'Francia'],[/CHINA/,'China'],[/INDIA/,'India'],[/THAILAND/,'Tailandia']];
+const DRIVE=[[/AWD|4WD|4x4/i,'En las 4 ruedas'],[/FWD|front/i,'Delantera'],[/RWD|rear/i,'Trasera']];
+const TRANS=[[/CVT|continuously/i,'CVT'],[/dual/i,'Doble embrague'],[/automat/i,'Automática'],[/manual|standard/i,'Manual']];
+const first=(l,s)=>(l.find(x=>x[0].test(s||''))||[])[1]||'';
+/* Respuesta de la NHTSA → datos en español. Si no conoce el modelo tampoco se confía en el año que da */
+function vinSpecs(v,json){const r=json?.Results?.[0]||{},c=k=>{const x=String(r[k]??'').trim();return /^(not applicable|null)$/i.test(x)?'':x},ok=!!c('Model'),make=ok?(VIN_MARCA[c('Make').toUpperCase()]||capital(c('Make'))):VIN_MAKES[v.slice(0,3)]||'',year=ok?c('ModelYear'):vinYear(v),
+    L=+c('DisplacementL'),cyl=c('EngineCylinders'),V=/v-shaped/i.test(c('EngineConfiguration')),motor=ok?[L?L.toFixed(1)+' L':'',cyl?(V?'V'+cyl:cyl+' cilindros'):''].filter(Boolean).join(' '):'',model=ok?c('Model'):'',sp=c('TransmissionSpeeds'),city=capital(c('PlantCity').replace(/ PLANT$/i,'')),pais=first(PAIS,c('PlantCountry').toUpperCase())||capital(c('PlantCountry')),body=ok?bodyType(c('BodyClass')):'',drive=first(DRIVE,c('DriveType'));
+  const rows=[['Marca',make],['Modelo',[model,ok?c('Trim'):''].filter(Boolean).join(' ')],['Año',year],['Motor',motor],['Combustible',FUEL[c('FuelTypePrimary')]||''],['Potencia',+c('EngineHP')?Math.round(+c('EngineHP'))+' hp':''],['Inyección',/multipoint/i.test(c('FuelInjectionType'))?'Multipunto':/direct/i.test(c('FuelInjectionType'))?'Directa':''],['Transmisión',[first(TRANS,c('TransmissionStyle')),sp?sp+' velocidades':''].filter(Boolean).join(', ')],['Tracción',drive],['Puertas',ok?c('Doors'):''],['Armado en',[city,pais].filter(Boolean).join(', ')]].filter(x=>x[1]);
+  return{ok,name:[make,model,year].filter(Boolean).join(' '),motor,body,tras:drive==='Trasera',rows}}
+/* En qué parte del auto está cada código. Es la zona aproximada del sistema, no la pieza exacta */
+const ZONA=[[/^P0068/,'admision'],[/^P00[3-6]/,'escape'],[/^P00/,'motor'],
+  [/^P01(1[5-9]|2[5-8])|^P0217|^P04[89]/,'enfriamiento'],[/^P01[0-2]|^P050[5-7]/,'admision'],[/^P01[3-6]/,'escape'],[/^P0[12]/,'motor'],
+  [/^P03(0|1[0-2]|5)/,'encendido'],[/^P03/,'motor'],
+  [/^P040/,'motor'],[/^P04[1-3]/,'escape'],[/^P04[4-6]/,'tanque'],
+  [/^P050[0-3]/,'transmision'],[/^P05[67]|^P062/,'bateria'],[/^P05[23]/,'motor'],[/^P065[046]/,'cabina'],[/^P06/,'computadora'],[/^P0[789]/,'transmision'],
+  [/^B/,'cabina'],[/^C/,'frenos'],[/^U/,'computadora']];
+const zoneOf=c=>first(ZONA,c);

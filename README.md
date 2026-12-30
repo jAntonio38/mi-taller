@@ -12,6 +12,8 @@ La descarga está en **Releases**: `MiTaller.apk`. Funciona desde Android 8.
 - Escáner OBD2 con adaptadores ELM327, Bluetooth clásico o BLE: fallas, datos en vivo y borrado. Trae un modo de práctica.
 - Prepara la pregunta para Claude, o la búsqueda en Google, sin placas ni datos del cliente.
 - Tablero en vivo: revoluciones en tiempo real y los demás datos que tenga cada auto.
+- El auto en 3D según su tipo de carrocería, con la zona de cada falla iluminada, y sus datos por VIN.
+- Gráficas de hasta tres datos y grabaciones con marcas, que se guardan en la orden.
 - Revisión: cuadro congelado, pruebas de emisiones para la verificación, códigos permanentes, VIN y software.
 - Copia de seguridad, y actualización desde la propia app.
 
@@ -31,6 +33,19 @@ pocas clases de Java que dan el Bluetooth, los archivos y las actualizaciones.
 - `android/`: las clases de Java y `build.sh`.
 
 Abre `index.html` en el navegador para verla. `npm run check` comprueba el lector del escáner.
+
+## El auto en 3D y los datos por VIN
+
+`components/Car3D.js` arma los modelos con medidas por tipo (sedán, hatchback, SUV, minivan, pickup, van y deportivo); no copian
+ninguna marca. Usa [three.js](https://threejs.org) 0.160 (licencia MIT), incluido en `static/lib/`.
+
+`helpers/vin.js` consulta [vPIC](https://vpic.nhtsa.dot.gov/api/), la base pública de la NHTSA, solo con los primeros 11
+caracteres del VIN: el número de serie de cada auto no sale del teléfono.
+
+## Probar sin publicar
+
+El trabajo en curso va en la rama `pruebas`, que no publica nada. `PRUEBA=7a ./android/build.sh` hace `MiTaller-Prueba.apk`,
+que se instala aparte de la app de verdad, con sus propios datos.
 
 ## Publicar
 

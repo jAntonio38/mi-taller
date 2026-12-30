@@ -1,6 +1,6 @@
 // Comprueba que las respuestas del escáner se lean bien. Uso: npm run check
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
-const c=vm.createContext({});for(const f of['pids','elm327','dtc','revision'])vm.runInContext(fs.readFileSync(path.join(__dirname,`../helpers/${f}.js`),'utf8'),c);
+const c=vm.createContext({});for(const f of['pids','elm327','dtc','revision','vin'])vm.runInContext(fs.readFileSync(path.join(__dirname,`../helpers/${f}.js`),'utf8'),c);
 const eq=(js,v)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(vm.runInContext(js,c))),v,js);
 eq(String.raw`decodeDTC('7E8 04 43 01 03 01\r\r',true)`,{ok:true,codes:['P0301']});
 eq(String.raw`decodeDTC('7E8 02 43 00\r',true)`,{ok:true,codes:[]});
@@ -38,4 +38,15 @@ eq(`decodeDTC('7E8 04 4A 01 03 41',true,0x4A)`,{ok:true,codes:['P0341']});
 eq(String.raw`decodeGm(['7C 01 00 31 47 4D 44 58\r','7C 02 30 33 45 58 58 44\r','7C 03 31 32 33 34 35 36\r','7C 08 00 8F 25 E0\r','NO DATA'])`,{vin:'1GMDX03EXXD123456',sw:['Calibración 9381344']});
 eq(`decodeGm(['NO DATA','NO DATA','NO DATA'])`,{vin:'',sw:[]});eq(`decodeGm([])`,{vin:'',sw:[]});
 eq(`decodeCount('41 01 00 07 65 65',false)`,0);eq(`decodeCount('41 01 83 07 65 65',false)`,3);eq(`decodeCount('NO DATA',false)`,null);
+// Datos del auto por VIN
+const nh=o=>JSON.stringify({Results:[o]});
+eq(`(({ok,name,motor,body})=>[ok,name,motor,body])(vinSpecs('1GMDX03E1XD',${nh({Make:'PONTIAC',Model:'Montana',ModelYear:'1999',DisplacementL:'3.4',EngineCylinders:'6',EngineConfiguration:'V-Shaped',BodyClass:'Minivan',DriveType:'4x2'})}))`,[true,'Pontiac Montana 1999','3.4 L V6','minivan']);
+eq(`(({ok,name})=>[ok,name])(vinSpecs('3N1EB31S0CK',${nh({Model:'',ModelYear:'1982',PlantCountry:'MEXICO',PlantCity:'CUERNAVACA'})}))`,[false,'Nissan 2012']);
+eq(`vinSpecs('1GMDX03E1XD',null).name`,'Pontiac 1999');eq(`[vinYear('XXXXXXXXXX',2026),vinYear('XXXXXXXXXT',2026),vinYear('XXXXXXXXXV',2026)]`,['1999','','']);
+eq(`['Sedan/Saloon','Sport Utility Vehicle (SUV)/Multi-Purpose Vehicle (MPV)','Pickup','Cargo Van','Hatchback/Liftback/Notchback','Coupe','Wagon'].map(bodyType)`,['sedan','suv','pickup','van','hatchback','deportivo','suv']);
+eq(`['Pontiac Montana 1999','Nissan Versa','np300','Tsuru','CR-V 2010','Chevy'].map(guessType)`,['minivan','','pickup','','suv','hatchback']);
+eq(`['P0341','P0449','P0742','P0650','P0301','P0171','P0420','P0118','P0101','P0562','U0100','C0035','P0036','P1345','P0507','P0461'].map(zoneOf)`,['motor','tanque','transmision','cabina','encendido','motor','escape','enfriamiento','admision','bateria','computadora','frenos','escape','','admision','tanque']);
+// Escala de las gráficas
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../components/Graph.js'),'utf8'),c);
+eq(`(s=>[s.min,s.max,s.b-s.a>400])(grScale('0C',[[0,800],[1,810]]))`,[800,810,true]);eq(`grScale('0C',[])`,null);eq(`(s=>s.a>=-1)(grScale('0D',[[0,0],[1,0]]))`,true);eq(`[mmss(0),mmss(65000),mmss(599000)]`,['0:00','1:05','9:59']);eq(`[recAt([[0,1],[100,2]],150),recAt([[0,1]],5000),recAt([[50,1]],10)]`,[2,null,null]);
 console.log('Lector del escáner: bien');
