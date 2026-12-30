@@ -5,12 +5,11 @@ const REPO='';
 const PRUEBA='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
-  ['7','en prueba',[
-    'El auto en 3D: sale el tipo de carrocería, se gira con el dedo y se ve por dentro, con la zona de cada falla iluminada.',
+  ['7','30 dic 2026',[
+    'El auto en 3D, con nueve tipos de carrocería: se gira con el dedo y se ve por dentro, con la zona de cada falla iluminada.',
     'Datos del auto por su VIN: marca, modelo, año, motor y más. Se pueden pasar a la orden con un toque.',
     'Sección «Gráfica»: hasta tres datos a la vez, en tiempo real.',
     'Grabaciones: marca el momento de la falla, guárdala en la orden y revísala después.',
-    'Autos en 3D mucho más reales, con dos tipos nuevos: vagoneta y todoterreno.',
     'Pregunta a la IA cómo reparar la falla sin salir de la app, y guarda la conversación en la orden.',
     'Voz que avisa: «Auto conectado», «Buscando fallas», «Dos códigos encontrados». Se elige o se apaga en Ajustes.',
     'Animación nueva al conectar: el auto aparece como holograma y una luz lo recorre.',
