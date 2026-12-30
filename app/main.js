@@ -12,15 +12,19 @@ function native(c,ms=6000){return new Promise((ok,no)=>{const t=setTimeout(()=>{
 const ask=(c,ms)=>L.sim?Promise.resolve(sim.ask(c)):(chain=chain.catch(()=>{}).then(()=>native(c,ms)));
 const fail=t=>{gen++;L.st='off';L.err=t;S.clr=false;wait?.no('closed');if(NAT)Dev.close();if(view()[0]==='escaner')draw(true)};
 const say=(t,ph)=>{const was=L.st;L.st='busy';L.txt=t;L.ph=ph;if(view()[0]==='escaner'&&!(was==='busy'&&connectStep(t,ph)))draw(true)};
-const carReset=()=>{Object.assign(L,{vin:'',sw:[],mon:null});S.frz=null};
+const carReset=()=>{Object.assign(L,{vin:'',sw:[],mon:null,known:false,vpw:false});S.frz=null};
 async function ready4(g){say('¡Conectado!',3);await sleep(700);if(g!==gen)return;L.st='on';L.err='';L.sweep=true;if(view()[0]==='escaner')draw(true);whoIs()}
 /* Qué datos tiene este auto; la batería la mide el propio escáner */
 async function findPids(){const has=new Set();for(const b of[0,0x20,0x40]){if(b&&!has.has(b.toString(16)))break;decodeMask(await ask('01'+b.toString(16).padStart(2,'0'),6000),L.can,b).forEach(x=>has.add(x))}
   L.pids=PID_ORDER.filter(k=>has.size?has.has(k):['05','04','0D'].includes(k));
   if(decodeVolt(await ask('ATRV'))!=null)L.pids.splice(1,0,'RV');L.mix=mixPids(has);L.sec='motor';await milRead()}
-async function milRead(){const r=await ask('0101');LIVE.mil=decodeMil(r,L.can)??LIVE.mil;L.mon=decodeMon(r,L.can)??L.mon}
+async function milRead(){const r=await ask('0101');L.count=decodeCount(r,L.can);LIVE.mil=decodeMil(r,L.can)??LIVE.mil;L.mon=decodeMon(r,L.can)??L.mon}
+/* GM anterior al VIN por OBD2. Va todo en un solo turno porque cambia a quién se le habla, y al final siempre se deja como estaba */
+const readGm=()=>(chain=chain.catch(()=>{}).then(async()=>{const out=[];try{if(!/OK/.test(await native('ATSH6C10F1')))return decodeGm([]);await native('ATAL');for(const c of GM_BLOCKS)out.push(await native(c,4000))}finally{await native('ATSH686AF1');await native('ATNL')}return decodeGm(out)}));
 /* Número de serie y software: se piden una vez, ya con el tablero a la vista */
-async function whoIs(){const g=gen;try{const v=decodeVin(await ask('0902',8000),L.can),sw=decodeText(await ask('0904',8000),L.can,4,16);if(g!==gen)return;L.vin=v;L.sw=sw;
+async function whoIs(){const g=gen;try{let v=decodeVin(await ask('0902',8000),L.can),sw=decodeText(await ask('0904',8000),L.can,4,16);if(g!==gen)return;
+  if(!v&&L.vpw&&!L.sim){const x=await readGm();if(g!==gen)return;v=x.vin;if(!sw.length)sw=x.sw}
+  L.vin=v;L.sw=sw;L.known=true;
   const o=v&&!L.sim&&!S.scan.oid&&list().find(o=>o.status<5&&norm(o.vin)===v);if(o){pick(o.id);toast('Reconocí el auto: '+o.plate+'.')}if(view()[0]==='escaner')draw()}catch{}}
 /* Datos que el auto guardó en el momento de la falla */
 async function readFreeze(){const c=freezeDtc(await ask('020200',6000),L.can);if(!c)return null;const d=[];
@@ -29,7 +33,7 @@ async function boot(){const g=gen;try{say('Hablando con el escáner…',1);liveR
   await ask('ATZ',8000);for(const c of['ATE0','ATL0','ATH0','ATSP0'])await ask(c);if(g!==gen)return;
   say('Buscando la computadora del auto…',2);const r=await ask('0100',20000);if(g!==gen)return;
   if(!/41 ?00/.test(r))return fail('El escáner conectó, pero el auto no contesta. Revisa que esté bien enchufado y que el switch esté abierto.');
-  const n=await ask('ATDPN');L.can=/[6-9A-C]$/.test(n.replace(/[^0-9A-Z]/g,''));if(L.can)await ask('ATH1');
+  const n=(await ask('ATDPN')).replace(/[^0-9A-Z]/g,'');L.vpw=/2$/.test(n);L.can=/[6-9A-C]$/.test(n);if(L.can)await ask('ATH1');
   // Más rápido: sin espacios, y con un «1» al final para no esperar otras respuestas (si este escáner lo entiende)
   await ask('ATS0');await findPids();if(decodePID(await ask('010C1'),L.can,12)!=null)L.one='1';
   if(g===gen)await ready4(g)}catch(e){if(g===gen)fail('El escáner dejó de contestar. Desenchúfalo, vuelve a enchufarlo e intenta otra vez.')}}
@@ -99,7 +103,7 @@ const BIG=()=>updateBox(upd,true)+'<div class="two"><a class="btn p" href="#nuev
 const freezeHtml=z=>z?`<details class="sec"><summary>Cómo iba al fallar</summary><p>Datos que el auto guardó cuando se registró ${esc(z.c)}${z.sim?' (práctica)':''}:</p><dl class="cong">${z.d.filter(([k])=>PIDS[k]).map(([k,v])=>`<div><dt>${pidDef(k).l||pidDef(k).n}</dt><dd>${esc(num0(pidDef(k),+v))} ${pidDef(k).u}</dd></div>`).join('')}</dl></details>`:'';
 function carHtml(){const m=L.mon,f=m?m.filter(x=>x.falta).length:0,old=L.vin&&!L.sim?list().filter(o=>norm(o.vin)===L.vin):[];
   return (m?`<details class="sec"><summary>Verificación: ${f?`${f===1?'falta 1 prueba':'faltan '+f+' pruebas'}`:'pruebas completas'}</summary><ul class="mon">${m.map(x=>`<li class="${x.falta?'falta':''}"><span>${x.n}</span><b>${x.falta?'Falta':'Lista'}</b></li>`).join('')}</ul><p class="mut sm">${f?'El auto las termina solo al manejarlo normalmente unos días. ':''}${LIVE.mil?'Con el check engine encendido lo normal es que no pase. ':''}Los requisitos cambian según el estado: confírmalos en tu verificentro.</p></details>`:'')
-  +(L.vin||L.sw.length?`<details class="sec"><summary>Datos de la computadora</summary>${L.vin?`<p>Número de serie (VIN)<br><b style="overflow-wrap:anywhere">${esc(L.vin)}</b></p>`:''}${L.sw.length?`<p>Software<br><b style="overflow-wrap:anywhere">${L.sw.map(esc).join('<br>')}</b></p>`:''}${old.length?`<p>Este auto ya ha venido:</p>${old.slice(0,3).map(o=>`<p><button data-go="o-${o.id}">${esc(o.plate)} · ${day(o.created)}</button></p>`).join('')}`:''}</details>`:'')}
+  +(L.vin||L.sw.length||L.known?`<details class="sec"><summary>Datos de la computadora</summary>${L.vin?`<p>Número de serie (VIN)<br><b style="overflow-wrap:anywhere">${esc(L.vin)}</b></p>`:'<p>Este auto no entrega su número de serie por el escáner. Es normal en muchos de antes de 2005; puedes escribirlo en los datos de la orden.</p>'}${L.sw.length?`<p>Software<br><b style="overflow-wrap:anywhere">${L.sw.map(esc).join('<br>')}</b></p>`:''}${old.length?`<p>Este auto ya ha venido:</p>${old.slice(0,3).map(o=>`<p><button data-go="o-${o.id}">${esc(o.plate)} · ${day(o.created)}</button></p>`).join('')}`:''}</details>`:'')}
 const V={
 ordenes(){const all=list();if(!all.length)return BIG()+`<div class="empty"><div class="plate">MI TALLER</div><h2>Aquí van los autos que entren</h2><p>Registra el primero, o carga tres ejemplos para conocer la app.</p><div class="row" style="justify-content:center;margin-top:16px"><button data-a="demo">Cargar ejemplos</button></div></div>`;
   const n=f=>all.filter(o=>f==='activas'?o.status<5:o.status===+f).length;
@@ -113,7 +117,7 @@ ${L.st==='on'?`${dashHtml(esc(L.name),L.sim,secPids(),L.mix.length?`<div class="
 :NAT?`<ol><li>Enchufa el escáner debajo del volante.</li><li>Abre el switch del auto.</li><li>Toca Conectar.</li></ol>${L.err?`<p class="err" role="alert">${esc(L.err)}</p>`:''}<button class="p next" data-a="conn">Conectar</button>${L.devs.length?`<h3 style="margin-top:18px">Elige tu escáner</h3><p class="mut sm">Casi siempre se llama OBDII, OBD2 o V-LINK. Si pide un PIN, prueba 1234 o 0000.</p>${L.devs.map((d,i)=>`<p><button data-a="dev" data-v="${i}">${esc(d.name||d.addr)}</button></p>`).join('')}`:''}<div class="row" style="margin-top:12px"><button data-a="find">Buscar otro escáner</button><button data-a="on">Practicar sin auto</button></div>`
 :`<div class="note">Para conectar el escáner Bluetooth usa la app de Android. Aquí puedes practicar, o escribir un código que ya tengas.</div><button class="p next" data-a="on">Practicar sin auto</button>`}
 <h2>Códigos de falla</h2><form id="fc" class="row"><input id="code" aria-label="Código" placeholder="Ej. P0301" autocapitalize="characters" autocomplete="off" style="flex:1"><button>Agregar</button></form>
-${s.codes.map((c,i)=>`<div class="code"><b>${esc(c.c)}</b><span>${esc(dtc(c.c))}${c.sim?' <span class="mut sm">(práctica)</span>':''}${c.pen?' <span class="mut sm">(pendiente)</span>':''}${c.perm?' <span class="mut sm">(permanente)</span>':''}${c.borrado?' <span class="mut sm">(ya no aparece)</span>':''}</span><button data-a="delc" data-v="${i}" aria-label="Quitar ${esc(c.c)}">Quitar</button></div>`).join('')||(S.ok?'<div class="libre" style="margin-top:12px"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9 17-20"/></svg>El auto no tiene fallas guardadas.</div>':'<p class="mut">Todavía no hay códigos.</p>')}
+${s.codes.map((c,i)=>`<div class="code"><b>${esc(c.c)}</b><span>${esc(dtc(c.c))}${c.sim?' <span class="mut sm">(práctica)</span>':''}${c.pen?' <span class="mut sm">(pendiente)</span>':''}${c.perm?' <span class="mut sm">(permanente)</span>':''}${c.borrado?' <span class="mut sm">(ya no aparece)</span>':''}</span><button data-a="delc" data-v="${i}" aria-label="Quitar ${esc(c.c)}" class="x">✕</button></div>`).join('')||(S.ok?'<div class="libre" style="margin-top:12px"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9 17-20"/></svg>El auto no tiene fallas guardadas.</div>':'<p class="mut">Todavía no hay códigos.</p>')}
 ${s.codes.some(c=>c.perm)?'<p class="mut sm">Los permanentes no se borran con el escáner: el auto los quita solo cuando comprueba que ya quedó.</p>':''}${freezeHtml(S.frz)}${L.st==='on'?carHtml():''}
 ${s.codes.length||s.oid?'<p><button data-a="reset">Empezar con otro auto</button></p>':''}<h2>¿Cómo lo reparo?</h2><div class="g"><label>Orden<select id="oid"><option value="">Sin orden</option>${os.map(o=>`<option value="${o.id}" ${o.id===s.oid?'selected':''}>${esc(o.plate+' · '+o.car)}</option>`).join('')}</select></label>${inp('scar','Auto (marca, modelo, año, motor)',s.car)}<label class="full">Síntomas y pruebas que ya hiciste<textarea id="sym" rows="3">${esc(s.sym)}</textarea></label><div class="full">${NAT?'<button type="button" data-a="mic" data-v="sym" style="margin-top:8px">Dictar</button>':''}</div></div>
 <button class="p next" data-a="claude">Preguntar a la IA</button><div class="row" style="margin-top:12px"><button data-a="google">Buscar en internet</button>${s.oid&&O[s.oid]?'<button data-a="save">Guardar en la orden</button>':''}</div><p class="mut sm">Se abre Claude con la pregunta escrita; solo tócale enviar. Si aparece vacío, pega el texto: ya quedó copiado.</p>`},
@@ -196,7 +200,7 @@ toscan(v,id){pick(id,true);go('escaner')},on(){practice()},off(){gen++;L.st='off
 conn(){let d=null;try{d=JSON.parse(Dev.getPref('dev')||'null')}catch{}if(d)return connect(d);let p=[];try{p=JSON.parse(Dev.paired()).filter(like)}catch{}if(p.length===1)connect(p[0]);else search()},
 find(){search()},dev(v){const d=L.devs[+v];if(d)connect(d)},
 sec(v){L.sec=v;$('#tiles').innerHTML=secPids().map(tileHtml).join('');secPids().forEach(tile);document.querySelectorAll('.secs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
-async scan(){const get=async(c,m)=>decodeDTC(await ask(c,15000),L.can,m),a=await get('03'),b=await get('07',0x47),p=L.can?await get('0A',0x4A):{codes:[]},x=L.sim?{sim:true}:{};if(!a.ok)return null;await milRead();
+async scan(){const get=async(c,m)=>decodeDTC(await ask(c,15000),L.can,m),a0=await get('03'),b=await get('07',0x47),p=L.can?await get('0A',0x4A):{codes:[]},x=L.sim?{sim:true}:{};await milRead();const a=!a0.ok&&L.count===0?{ok:true,codes:[]}:a0;if(!a.ok)return null;
   const out=a.codes.map(c=>({c,...x})),add=(l,k)=>{for(const c of l){const y=out.find(o=>o.c===c);if(!y)out.push({c,[k]:true,...x});else if(k==='perm')y.perm=true}};add(b.codes,'pen');add(p.codes,'perm');
   // Guardados por ahora, sin contar los que solo quedan como permanentes
   out.now=[...new Set([...a.codes,...b.codes])].length;S.frz=out.now?await readFreeze().catch(()=>null):null;return out},
@@ -207,7 +211,7 @@ async clear(){if(!S.clr){S.clr=true;return}const g=gen,s=S.scan;S.clr=false;L.ho
   try{const r=await ask('04',15000);if(g!==gen)return;if(!payloads(r,L.can).some(p=>p[0]===0x44))return toast('El auto no aceptó borrar. Prueba con el switch abierto y el motor apagado.');
     // En la orden queda anotado lo que tenía; aquí se quita y se vuelve a leer el auto
     if(!L.sim&&O[s.oid])patch(s.oid,{codes:mergeCodes(O[s.oid].codes,s.codes).map(c=>({...c,borrado:true})),...(S.frz?{freeze:S.frz}:{}),...(L.vin?{vin:L.vin}:{})});
-    s.codes=[];S.ok=false;S.frz=null;L.hold='Comprobando…';draw(true);await sleep(L.sim?400:1500);const n=await A.scan().catch(()=>null);if(g!==gen)return;
+    s.codes=[];S.ok=false;S.frz=null;L.hold='Comprobando…';draw(true);await sleep(L.sim?400:1500);let n=null;for(let i=0;i<3&&!n&&g===gen;i++){if(i)await sleep(1500);n=await A.scan().catch(()=>null)}if(g!==gen)return;
     if(!n)return toast('Fallas borradas. Toca «Leer fallas» para confirmar.');
     s.codes=n;S.ok=!n.length;if(n.length&&!L.sim&&O[s.oid])patch(s.oid,{codes:mergeCodes(O[s.oid].codes,n)});toast(n.now?`Se borraron, pero ${n.now===1?'1 volvió':n.now+' volvieron'} a salir: el problema sigue.`:n.length?'Fallas borradas. Solo quedan códigos permanentes, que el auto quita solo.':'Listo, el auto quedó sin fallas.')}
   catch{if(g===gen)toast('No se pudo borrar. Intenta otra vez.')}finally{if(g===gen){L.hold=false;milShow()}}},

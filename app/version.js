@@ -3,6 +3,11 @@ const APP_VERSION='';
 const REPO='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
+  ['6','30 dic 2026',[
+    'Número de serie (VIN) también en autos General Motors de los noventa y principios de los dos mil. Si el auto no lo entrega, la app lo dice.',
+    'Al borrar fallas, la app confirma también en autos que no contestan cuando ya no hay códigos.',
+    'El aviso de check engine se actualiza después de borrar.',
+    'Más códigos explicados, como el P0650, y más espacio para leerlos.']],
   ['5','29 dic 2026',[
     'Sección «Mezcla y oxígeno»: sensores de oxígeno, control de mezcla (abierto o cerrado) y ajustes de los dos bancos.',
     'Posición del pedal, para compararla con el acelerador.',

@@ -14,3 +14,11 @@ const decodeVin=(raw,can)=>decodeText(raw,can,2,0).find(v=>/^[A-HJ-NPR-Z0-9]{17}
 /* Cuadro congelado (modo 02): qué código lo guardó y los datos de ese momento */
 function freezeDtc(raw,can){for(const p of payloads(raw,can))if(p[0]===0x42&&p[1]===2&&p.length>=5){const v=p[3]*256+p[4];if(v)return codeOf(v)}return ''}
 const FREEZE=['0C','0D','05','04','11','03','06','07','08','09','0B','10','0E','0F'];
+/* Cuántas fallas dice tener el auto. Algunos no contestan nada al pedir los códigos cuando no hay ninguno */
+function decodeCount(raw,can){const p=payloads(raw,can).filter(p=>p[0]===0x41&&p[1]===1&&p.length>=6);return p.length?p.reduce((t,x)=>t+(x[2]&127),0):null}
+/* General Motors de antes del VIN por OBD2 (protocolo J1850 VPW): se lee por bloques, solo lectura.
+   Bloques 1, 2 y 3: VIN de 5, 6 y 6 letras. Bloque 8: calibración. Bloque 0A: sistema operativo. */
+const GM_BLOCKS=['3C01','3C02','3C03','3C08','3C0A'];
+function decodeGm(raws){const b=(i,n)=>payloads(raws[i]||'',false).find(p=>p[0]===0x7C&&p[1]===n),t=(p,a,z)=>p?p.slice(a,z).map(x=>String.fromCharCode(x)).join(''):'';
+  const vin=t(b(0,1),3,8)+t(b(1,2),2,8)+t(b(2,3),2,8),num=p=>p&&p.length>=6?((p[2]*256+p[3])*256+p[4])*256+p[5]:0,cal=num(b(3,8)),os=num(b(4,10));
+  return{vin:/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)?vin:'',sw:[...(cal?['Calibración '+cal]:[]),...(os?['Sistema '+os]:[])]}}

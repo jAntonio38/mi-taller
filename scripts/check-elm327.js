@@ -34,4 +34,8 @@ eq(`decodeVin('NO DATA',true)`,'');eq(`decodeText(sim.ask('0904'),true,4,16)`,['
 // Cuadro congelado y permanentes
 eq(`freezeDtc('7E8 05 42 02 00 03 41',true)`,'P0341');eq(`freezeDtc('7E8 05 42 02 00 00 00',true)`,'');eq(`decodePID('7E8 05 42 0C 00 0C 80',true,0x0c,0x42)`,800);eq(`decodePID('7E8 04 42 05 00 7B',true,5,0x42)`,83);
 eq(`decodeDTC('7E8 04 4A 01 03 41',true,0x4A)`,{ok:true,codes:['P0341']});
+// GM J1850 VPW: VIN por bloques, y auto sin fallas que no contesta al pedir los códigos
+eq(String.raw`decodeGm(['7C 01 00 31 47 4D 44 58\r','7C 02 30 33 45 58 58 44\r','7C 03 31 32 33 34 35 36\r','7C 08 00 8F 25 E0\r','NO DATA'])`,{vin:'1GMDX03EXXD123456',sw:['Calibración 9381344']});
+eq(`decodeGm(['NO DATA','NO DATA','NO DATA'])`,{vin:'',sw:[]});eq(`decodeGm([])`,{vin:'',sw:[]});
+eq(`decodeCount('41 01 00 07 65 65',false)`,0);eq(`decodeCount('41 01 83 07 65 65',false)`,3);eq(`decodeCount('NO DATA',false)`,null);
 console.log('Lector del escáner: bien');

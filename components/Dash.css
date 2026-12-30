@@ -35,3 +35,4 @@
 @supports not (color:light-dark(#fff,#000)){.mon b{color:#14522b}.libre{background:#e6f4ea;color:#14522b}}
 .ub-bar{height:12px;border-radius:12px;background:var(--line);overflow:hidden;margin:10px 0}.ub-bar i{display:block;height:100%;background:var(--red);transition:width .2s}
 @media(prefers-reduced-motion:reduce){.con *,.vivo,.libre path{animation:none!important}}
+.code .x{width:44px;min-height:44px;padding:0}
