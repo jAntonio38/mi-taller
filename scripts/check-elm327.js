@@ -1,6 +1,6 @@
 // Comprueba que las respuestas del escáner se lean bien. Uso: npm run check
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
-const c=vm.createContext({});for(const f of['pids','elm327','dtc','revision','vin'])vm.runInContext(fs.readFileSync(path.join(__dirname,`../helpers/${f}.js`),'utf8'),c);
+const c=vm.createContext({});for(const f of['pids','elm327','dtc','revision','vin','ia'])vm.runInContext(fs.readFileSync(path.join(__dirname,`../helpers/${f}.js`),'utf8'),c);
 const eq=(js,v)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(vm.runInContext(js,c))),v,js);
 eq(String.raw`decodeDTC('7E8 04 43 01 03 01\r\r',true)`,{ok:true,codes:['P0301']});
 eq(String.raw`decodeDTC('7E8 02 43 00\r',true)`,{ok:true,codes:[]});
@@ -49,4 +49,10 @@ eq(`['P0341','P0449','P0742','P0650','P0301','P0171','P0420','P0118','P0101','P0
 // Escala de las gráficas
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../components/Graph.js'),'utf8'),c);
 eq(`(s=>[s.min,s.max,s.b-s.a>400])(grScale('0C',[[0,800],[1,810]]))`,[800,810,true]);eq(`grScale('0C',[])`,null);eq(`(s=>s.a>=-1)(grScale('0D',[[0,0],[1,0]]))`,true);eq(`[mmss(0),mmss(65000),mmss(599000)]`,['0:00','1:05','9:59']);eq(`[recAt([[0,1],[100,2]],150),recAt([[0,1]],5000),recAt([[50,1]],10)]`,[2,null,null]);
+// IA
+eq(`iaText(JSON.stringify({steps:[{type:'thought',summary:[{type:'text',text:'no'}]},{type:'model_output',content:[{type:'text',text:'## Hola'},{type:'text',text:' mundo'}]}]}))`,'## Hola mundo');eq(`iaText('<html>')`,'');
+eq(`[iaError(400,'{"reason":"API_KEY_INVALID"}'),iaError(429,''),iaError(0,''),iaError(503,''),iaError(400,'otra cosa'),iaError(403,'')]`,['clave','limite','red','otro','otro','clave']);
+eq(`iaClean('El auto de Ana López placas abc 123 VIN 1GMDX03EXXD123456 tel 55 1234-5678, la luz del tablero. Banana',['ABC-123','1GMDX03EXXD123456','5512345678',null,''],['Ana del López'])`,'El auto de [dato privado] [dato privado] placas [dato privado] VIN [dato privado] tel [dato privado], la luz del tablero. Banana');
+eq(`iaFmt('## T <b>\\n- **a** <img src=x>\\n2. b',s=>s.replace(/</g,'&lt;'))`,'<h4>T &lt;b></h4><p class="vi">• <b>a</b> &lt;img src=x></p><p class="vi">2. b</p>');
+eq(`JSON.parse(iaBody('m','low','x')).store`,false);
 console.log('Lector del escáner: bien');

@@ -150,5 +150,133 @@
  {
   "key": "guardada",
   "say": "Grabación guardada."
+ },
+ {
+  "key": "escaner",
+  "say": "Escáner encontrado."
+ },
+ {
+  "key": "computadora",
+  "say": "Buscando la computadora del auto."
+ },
+ {
+  "key": "checkon",
+  "say": "El check engine está encendido."
+ },
+ {
+  "key": "checkoff",
+  "say": "El check engine está apagado."
+ },
+ {
+  "key": "datos",
+  "say": "Ya tengo los datos del auto."
+ },
+ {
+  "key": "encendido",
+  "say": "Motor encendido."
+ },
+ {
+  "key": "apagado",
+  "say": "Motor apagado."
+ },
+ {
+  "key": "tibio",
+  "say": "El motor ya está a temperatura normal."
+ },
+ {
+  "key": "altas",
+  "say": "Cuidado. Revoluciones muy altas."
+ },
+ {
+  "key": "pobre",
+  "say": "Mezcla pobre."
+ },
+ {
+  "key": "rica",
+  "say": "Mezcla rica."
+ },
+ {
+  "key": "z-encendido",
+  "say": "Falla en bujías o bobinas."
+ },
+ {
+  "key": "z-motor",
+  "say": "Falla en el motor."
+ },
+ {
+  "key": "z-admision",
+  "say": "Falla en la entrada de aire."
+ },
+ {
+  "key": "z-enfriamiento",
+  "say": "Falla en el enfriamiento."
+ },
+ {
+  "key": "z-escape",
+  "say": "Falla en el escape o los sensores de oxígeno."
+ },
+ {
+  "key": "z-tanque",
+  "say": "Falla en el tanque o los vapores de gasolina."
+ },
+ {
+  "key": "z-transmision",
+  "say": "Falla en la transmisión."
+ },
+ {
+  "key": "z-bateria",
+  "say": "Falla en la batería o el sistema de carga."
+ },
+ {
+  "key": "z-computadora",
+  "say": "Falla en una computadora del auto."
+ },
+ {
+  "key": "z-cabina",
+  "say": "Falla en el tablero o la cabina."
+ },
+ {
+  "key": "z-frenos",
+  "say": "Falla en los frenos o las ruedas."
+ },
+ {
+  "key": "pantalla",
+  "say": "Mira los detalles en la pantalla."
+ },
+ {
+  "key": "cuadro",
+  "say": "Guardé los datos del momento de la falla."
+ },
+ {
+  "key": "verilista",
+  "say": "Las pruebas de verificación están completas."
+ },
+ {
+  "key": "verifalta",
+  "say": "Faltan pruebas para la verificación."
+ },
+ {
+  "key": "guardado",
+  "say": "Guardado en la orden."
+ },
+ {
+  "key": "registrado",
+  "say": "Auto registrado."
+ },
+ {
+  "key": "listo",
+  "say": "Auto listo para entregar."
+ },
+ {
+  "key": "pensando",
+  "say": "Déjame revisar la falla."
+ },
+ {
+  "key": "respuesta",
+  "say": "Ya tengo la respuesta."
+ },
+ {
+  "key": "iaerror",
+  "say": "No pude hacer la consulta. Intenta otra vez."
  }
 ]

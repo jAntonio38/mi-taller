@@ -250,11 +250,12 @@ public class Main extends Activity {
   }
 
   class Bridge {
-    AtomicFile file() { return new AtomicFile(new File(getFilesDir(), "taller.json")); }
+    AtomicFile file(String n) { return new AtomicFile(new File(getFilesDir(), "grab".equals(n) ? "grab.json" : "taller.json")); }
+    File keyFile() { return new File(getNoBackupFilesDir(), "ia.key"); }
     SharedPreferences prefs() { return getSharedPreferences("p", MODE_PRIVATE); }
-    @JavascriptInterface public String load() { try { return new String(file().readFully(), StandardCharsets.UTF_8); } catch (IOException e) { return ""; } }
-    @JavascriptInterface public synchronized boolean save(String s) {
-      AtomicFile f = file(); FileOutputStream o = null;
+    @JavascriptInterface public String load(String n) { try { return new String(file(n).readFully(), StandardCharsets.UTF_8); } catch (IOException e) { return ""; } }
+    @JavascriptInterface public synchronized boolean save(String n, String s) {
+      AtomicFile f = file(n); FileOutputStream o = null;
       try { o = f.startWrite(); o.write(s.getBytes(StandardCharsets.UTF_8)); f.finishWrite(o); return true; }
       catch (IOException e) { if (o != null) f.failWrite(o); return false; }
     }
@@ -302,6 +303,32 @@ public class Main extends Activity {
         w.getDecorView().setSystemUiVisibility(dark ? 0 : android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         web.setBackgroundColor(dark ? 0xFF120809 : 0xFFF5F2F0);
       });
+    }
+    @JavascriptInterface public boolean iaHas() { return keyFile().length() > 0; }
+    /** Guarda la clave de Gemini fuera de las copias de seguridad. La página puede ponerla o quitarla, pero no leerla. */
+    @JavascriptInterface public void iaKey(String k) {
+      if (k.isEmpty()) { keyFile().delete(); return; }
+      if (!k.matches("[A-Za-z0-9._-]{20,200}")) return;
+      try (FileOutputStream o = new FileOutputStream(keyFile())) { o.write(k.getBytes(StandardCharsets.US_ASCII)); } catch (IOException e) { emit("toast", "No se pudo guardar la clave."); }
+    }
+    /** Pregunta a Gemini. La dirección está fija aquí, para que la clave no se pueda mandar a otro lado. */
+    @JavascriptInterface public void ia(String id, String body) {
+      new Thread(() -> {
+        int st = 0; String t = "";
+        java.net.HttpURLConnection h = null;
+        try {
+          String key; try (InputStream in = new FileInputStream(keyFile())) { key = new String(all(in), StandardCharsets.US_ASCII); }
+          h = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/v1beta/interactions").openConnection();
+          h.setRequestMethod("POST"); h.setDoOutput(true); h.setInstanceFollowRedirects(false);
+          h.setConnectTimeout(12000); h.setReadTimeout(45000);
+          h.setRequestProperty("Content-Type", "application/json"); h.setRequestProperty("x-goog-api-key", key); h.setRequestProperty("Api-Revision", "2026-05-20");
+          try (OutputStream o = h.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
+          st = h.getResponseCode();
+          InputStream in = st < 400 ? h.getInputStream() : h.getErrorStream();
+          if (in != null) try (InputStream x = in) { t = new String(all(x), StandardCharsets.UTF_8); }
+        } catch (IOException e) { st = 0; } finally { if (h != null) h.disconnect(); }
+        try { emit("ia", new JSONObject().put("id", id).put("status", st).put("body", t)); } catch (JSONException e) { /* no pasa */ }
+      }).start();
     }
     /** Consulta la base pública de la NHTSA. Solo acepta los 11 caracteres que describen el modelo. */
     @JavascriptInterface public void vin(String v) {

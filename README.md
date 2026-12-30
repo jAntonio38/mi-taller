@@ -10,7 +10,7 @@ La descarga está en **Releases**: `MiTaller.apk`. Funciona desde Android 8.
 - Historial por auto y lista de trabajos terminados sin pagar.
 - Cotización de piezas y mano de obra, con el mensaje listo para WhatsApp.
 - Escáner OBD2 con adaptadores ELM327, Bluetooth clásico o BLE: fallas, datos en vivo y borrado. Trae un modo de práctica.
-- Prepara la pregunta para Claude, o la búsqueda en Google, sin placas ni datos del cliente.
+- Pregunta a la IA (Gemini) dentro de la app cómo reparar la falla, con preguntas de seguimiento. También abre Claude o Google.
 - Tablero en vivo: revoluciones en tiempo real y los demás datos que tenga cada auto.
 - El auto en 3D según su tipo de carrocería, con la zona de cada falla iluminada, y sus datos por VIN.
 - Gráficas de hasta tres datos y grabaciones con marcas, que se guardan en la orden.
@@ -42,9 +42,15 @@ ninguna marca. Usa [three.js](https://threejs.org) 0.160 (licencia MIT), incluid
 `helpers/vin.js` consulta [vPIC](https://vpic.nhtsa.dot.gov/api/), la base pública de la NHTSA, solo con los primeros 11
 caracteres del VIN: el número de serie de cada auto no sale del teléfono.
 
+## La IA
+
+La app llama a Gemini directo desde el teléfono (`helpers/ia.js` y `ia()` en `Main.java`), sin servidor propio. Cada persona pega
+su clave en Ajustes; se guarda en un archivo privado del teléfono, fuera de las copias de seguridad, y nunca va en el código.
+Antes de enviar se quitan de lo escrito las placas, el VIN, el teléfono y el nombre del cliente de la orden elegida.
+
 ## La voz
 
-Son 38 frases grabadas con ElevenLabs en dos voces, «Leticia» y «Juan», en `static/voz/`. Se reproducen sin internet y sin
+Son 70 frases grabadas con ElevenLabs en dos voces, «Leticia» y «Juan», en `static/voz/`. Se reproducen sin internet y sin
 gastar créditos. Para agregar o cambiar frases: se editan en `scripts/voz/frases.json`, se graban seguidas con
 `<break time="1.5s" />` entre ellas y se cortan con `scripts/voz/cortar.py`.
 

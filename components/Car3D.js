@@ -103,7 +103,9 @@ const Car3D=(()=>{
     for(const n in zonesM)for(const e of zonesM[n]){const on=hot.includes(n);e.material.color.set(on?'#ff3b30':'#aab0b6');e.material.emissive.set(on?'#ff2a1f':'#000000')}
     labels.innerHTML=x?hot.map(n=>`<button type="button" data-a="zona" data-v="${n}" class="${opt.sel===n?'sel':''}">${ZONES[n]}</button>`).join(''):''}
   function place(){const w=box.clientWidth,H=box.clientHeight,used=[];for(const b of labels.children){const v=anchor(b.dataset.v);if(!v)continue;v.y+=.25;v.project(cam);let x=(v.x+1)/2*w,y=(1-v.y)/2*H-30;const bw=b.offsetWidth/2+4;x=Math.max(bw,Math.min(w-bw,x));y=Math.max(4,y);for(let i=0;i<8;i++){const hit=used.find(u=>Math.abs(u[1]-y)<38&&Math.abs(u[0]-x)<u[2]+bw);if(!hit)break;y=hit[1]>38?hit[1]-38:hit[1]+38}used.push([x,y,bw]);b.style.visibility='visible';b.style.transform=`translate(${(x-bw+4).toFixed(1)}px,${y.toFixed(1)}px)`}}
-  function frame(now){if(!box?.isConnected||!ren){raf=0;return}raf=requestAnimationFrame(frame);if(!vis||box.offsetParent===null||now-last<30)return;const dt=Math.min(.1,(now-last)/1000);last=now;
+  /* Si el teléfono no alcanza a dibujar a buen ritmo, baja la definición (hasta 1) en lugar de trabarse */
+  let cuenta=0,suma=0;function medir(dt){suma+=dt;if(++cuenta<45)return;const m=suma/cuenta,p=ren.getPixelRatio();cuenta=suma=0;if(m>.055&&p>1){ren.setPixelRatio(Math.max(1,p*.75));box.dataset.w=''}}
+  function frame(now){if(!box?.isConnected||!ren){raf=0;return}raf=requestAnimationFrame(frame);if(!vis||box.offsetParent===null||now-last<30)return;const dt=Math.min(.1,(now-last)/1000);last=now;medir(dt);
     if(want!=null){const d=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw));yaw+=d*Math.min(1,dt*5);if(Math.abs(d)<.01)want=null}else if(now>idle&&!calm()&&!opt.sel)yaw+=dt*(scan?.45:labels.children.length?.08:.25);
     if(scan)scanStep(dt);
     const u=car.userData,asp=box.clientWidth/box.clientHeight,k=Math.tan(Math.PI*16/180),dist=Math.max(u.largo*.5/(k*asp),(u.alto+.75)*.56/k)+1.15,cy=u.alto*.5;cam.position.set(Math.cos(yaw)*Math.cos(pitch)*dist,cy+Math.sin(pitch)*dist,Math.sin(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,cy+.17,0);
@@ -130,4 +132,4 @@ const Car3D=(()=>{
     catch(e){console.warn('3D',e);el.innerHTML=`<svg class="plano" viewBox="8 14 92 78" aria-hidden="true"><ellipse cx="54" cy="24" rx="17" ry="6" fill="none" stroke="#ffc21a" stroke-width="4"/>${carSvg('auto')}</svg>`;return false}}
   const face=n=>{const v=T&&anchor(n);if(v){want=Math.atan2(v.z*1.6,v.x)+(v.z<0?-.35:.35);idle=performance.now()+9000}};
   const phase=n=>{if(scan)scan.ph=n};
-  return{show,face,phase,get _(){return{ren,car,setYaw:(a,b)=>{yaw=a;pitch=b??pitch;want=null;idle=1e12}}}}})();
+  return{load,show,face,phase,get _(){return{ren,car,setYaw:(a,b)=>{yaw=a;pitch=b??pitch;want=null;idle=1e12}}}}})();

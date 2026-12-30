@@ -10,6 +10,7 @@ const CHANGELOG=[
     'Datos del auto por su VIN: marca, modelo, año, motor y más. Se pueden pasar a la orden con un toque.',
     'Sección «Gráfica»: hasta tres datos a la vez, en tiempo real.',
     'Grabaciones: marca el momento de la falla, guárdala en la orden y revísala después.',
+    'Pregunta a la IA cómo reparar la falla sin salir de la app, y guarda la conversación en la orden.',
     'Voz que avisa: «Auto conectado», «Buscando fallas», «Dos códigos encontrados». Se elige o se apaga en Ajustes.',
     'Animación nueva al conectar: el auto aparece como holograma y una luz lo recorre.',
     'Diseño nuevo: el escáner es una sola pantalla, con menús más claros y el logo de cada marca.',
