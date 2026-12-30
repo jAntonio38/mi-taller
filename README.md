@@ -36,15 +36,17 @@ Abre `index.html` en el navegador para verla. `npm run check` comprueba el lecto
 
 ## El auto en 3D y los datos por VIN
 
-`components/Car3D.js` arma los modelos con medidas por tipo (sedán, hatchback, SUV, minivan, pickup, van y deportivo); no copian
-ninguna marca. Usa [three.js](https://threejs.org) 0.160 (licencia MIT), incluido en `static/lib/`.
+`components/Car3D.js` muestra modelos genéricos por tipo de carrocería, sin marca. Vienen de «Generic passenger car pack» de
+Comrade1280 (CC BY 4.0, con crédito en Ajustes → Licencias y en `static/autos/LICENCIA.txt`). `scripts/autos/` los convierte de FBX a
+`static/autos/*.js`, con texturas incluidas, para usarlos sin internet; cada uno se lee la primera vez que se necesita.
 
 `helpers/vin.js` consulta [vPIC](https://vpic.nhtsa.dot.gov/api/), la base pública de la NHTSA, solo con los primeros 11
 caracteres del VIN: el número de serie de cada auto no sale del teléfono.
 
 ## La IA
 
-La app llama a Gemini directo desde el teléfono (`helpers/ia.js` y `ia()` en `Main.java`), sin servidor propio. Cada persona pega
+La app llama a Gemini directo desde el teléfono (`helpers/ia.js` y `ia()` en `Main.java`), sin servidor propio, y la respuesta aparece
+conforme llega. Si un modelo falla o tarda, pregunta al siguiente sin que la persona haga nada. Cada persona pega
 su clave en Ajustes; se guarda en un archivo privado del teléfono, fuera de las copias de seguridad, y nunca va en el código.
 Antes de enviar se quitan de lo escrito las placas, el VIN, el teléfono y el nombre del cliente de la orden elegida.
 

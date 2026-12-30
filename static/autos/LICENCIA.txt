@@ -1,0 +1,8 @@
+Modelos 3D: "Generic passenger car pack" de Comrade1280 (https://sketchfab.com/comrade1280)
+Origen: https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+Archivos tomados de: https://github.com/TUM-VT/Sumonity-PassengerCars
+Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Cambios: conversion de FBX a un formato propio (scripts/autos/), texturas reducidas a 1024 px y en gris donde hay pintura para
+poder cambiar el color, asientos, tablero y placas agregados, y ventanas laterales cerradas en la version de tipo van.
+El autor no respalda esta app ni su uso.

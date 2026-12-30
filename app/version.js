@@ -10,6 +10,7 @@ const CHANGELOG=[
     'Datos del auto por su VIN: marca, modelo, año, motor y más. Se pueden pasar a la orden con un toque.',
     'Sección «Gráfica»: hasta tres datos a la vez, en tiempo real.',
     'Grabaciones: marca el momento de la falla, guárdala en la orden y revísala después.',
+    'Autos en 3D mucho más reales, con dos tipos nuevos: vagoneta y todoterreno.',
     'Pregunta a la IA cómo reparar la falla sin salir de la app, y guarda la conversación en la orden.',
     'Voz que avisa: «Auto conectado», «Buscando fallas», «Dos códigos encontrados». Se elige o se apaga en Ajustes.',
     'Animación nueva al conectar: el auto aparece como holograma y una luz lo recorre.',
@@ -41,4 +42,14 @@ const CHANGELOG=[
     'Lista de los trabajos terminados que te deben.',
     'La app avisa cuando hay una versión nueva.',
     'Sello de JJ Studio: el monograma JJ se convierte en Chispa, la estrellita con audífonos (un toque lo salta).']],
+];
+
+/* Obras de otras personas que usa la app: nombre, crédito, licencia y liga */
+const LICENCIAS=[
+  ['Modelos 3D de los autos','«Generic passenger car pack» de Comrade1280 (sketchfab.com/comrade1280). Se modificaron: se convirtieron de formato, se redujeron las texturas, y se cambian el color, los asientos y las placas.','Creative Commons Atribución 4.0','https://creativecommons.org/licenses/by/4.0/deed.es'],
+  ['Página original de los modelos','Sketchfab, publicados en 2017.','Ver los modelos','https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5'],
+  ['three.js 0.160','Dibuja los autos en 3D. © 2010-2023 three.js authors.','Licencia MIT','https://github.com/mrdoob/three.js/blob/r160/LICENSE'],
+  ['Barlow y Baloo 2','Tipos de letra. Barlow es de Jeremy Tribby; Baloo 2, de Ek Type.','SIL Open Font License 1.1','https://openfontlicense.org'],
+  ['Simple Icons','Dibujos de los logos de marcas.','CC0 1.0','https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md'],
+  ['Datos por VIN','Base de datos pública vPIC de la NHTSA, Estados Unidos.','Ver vPIC','https://vpic.nhtsa.dot.gov/api/'],
 ];

@@ -311,24 +311,40 @@ public class Main extends Activity {
       if (!k.matches("[A-Za-z0-9._-]{20,200}")) return;
       try (FileOutputStream o = new FileOutputStream(keyFile())) { o.write(k.getBytes(StandardCharsets.US_ASCII)); } catch (IOException e) { emit("toast", "No se pudo guardar la clave."); }
     }
-    /** Pregunta a Gemini. La dirección está fija aquí, para que la clave no se pueda mandar a otro lado. */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.net.HttpURLConnection> iaVivas = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Pregunta a Gemini y manda la respuesta conforme llega. La dirección está fija aquí, para que la clave no se pueda mandar a otro lado. */
     @JavascriptInterface public void ia(String id, String body) {
       new Thread(() -> {
-        int st = 0; String t = "";
+        int st = 0; StringBuilder t = new StringBuilder();
         java.net.HttpURLConnection h = null;
         try {
           String key; try (InputStream in = new FileInputStream(keyFile())) { key = new String(all(in), StandardCharsets.US_ASCII); }
-          h = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/v1beta/interactions").openConnection();
+          h = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse").openConnection();
+          iaVivas.put(id, h);
           h.setRequestMethod("POST"); h.setDoOutput(true); h.setInstanceFollowRedirects(false);
-          h.setConnectTimeout(12000); h.setReadTimeout(45000);
+          h.setConnectTimeout(12000); h.setReadTimeout(40000);
           h.setRequestProperty("Content-Type", "application/json"); h.setRequestProperty("x-goog-api-key", key); h.setRequestProperty("Api-Revision", "2026-05-20");
           try (OutputStream o = h.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
-          st = h.getResponseCode();
-          InputStream in = st < 400 ? h.getInputStream() : h.getErrorStream();
-          if (in != null) try (InputStream x = in) { t = new String(all(x), StandardCharsets.UTF_8); }
-        } catch (IOException e) { st = 0; } finally { if (h != null) h.disconnect(); }
-        try { emit("ia", new JSONObject().put("id", id).put("status", st).put("body", t)); } catch (JSONException e) { /* no pasa */ }
+          int code = h.getResponseCode();
+          InputStream in = code < 400 ? h.getInputStream() : h.getErrorStream();
+          if (in != null) try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) {
+              if (code == 200 && l.startsWith("data:")) iaEmit(new JSONObject().put("id", id).put("data", l.substring(5).trim()));
+              else if (!l.isEmpty() && !l.startsWith("event:") && t.length() < 200000) t.append(l).append('\n');
+            }
+          }
+          st = code;
+        } catch (java.net.SocketTimeoutException e) { st = -1; }
+        catch (IOException | JSONException e) { st = 0; }
+        finally { if (h != null) h.disconnect(); }
+        /* Si se canceló con iaStop, ya no está en la lista y no se avisa */
+        if (h == null || iaVivas.remove(id) != null) try { iaEmit(new JSONObject().put("id", id).put("status", st).put("body", t.toString())); } catch (JSONException e) { /* no pasa */ }
       }).start();
+    }
+    private void iaEmit(JSONObject o) { emit("ia", o); }
+    @JavascriptInterface public void iaStop(String id) {
+      java.net.HttpURLConnection h = iaVivas.remove(id);
+      if (h != null) new Thread(h::disconnect).start();
     }
     /** Consulta la base pública de la NHTSA. Solo acepta los 11 caracteres que describen el modelo. */
     @JavascriptInterface public void vin(String v) {

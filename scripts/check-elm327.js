@@ -43,7 +43,7 @@ const nh=o=>JSON.stringify({Results:[o]});
 eq(`(({ok,name,motor,body})=>[ok,name,motor,body])(vinSpecs('1GMDX03E1XD',${nh({Make:'PONTIAC',Model:'Montana',ModelYear:'1999',DisplacementL:'3.4',EngineCylinders:'6',EngineConfiguration:'V-Shaped',BodyClass:'Minivan',DriveType:'4x2'})}))`,[true,'Pontiac Montana 1999','3.4 L V6','minivan']);
 eq(`(({ok,name})=>[ok,name])(vinSpecs('3N1EB31S0CK',${nh({Model:'',ModelYear:'1982',PlantCountry:'MEXICO',PlantCity:'CUERNAVACA'})}))`,[false,'Nissan 2012']);
 eq(`vinSpecs('1GMDX03E1XD',null).name`,'Pontiac 1999');eq(`[vinYear('XXXXXXXXXX',2026),vinYear('XXXXXXXXXT',2026),vinYear('XXXXXXXXXV',2026)]`,['1999','','']);
-eq(`['Sedan/Saloon','Sport Utility Vehicle (SUV)/Multi-Purpose Vehicle (MPV)','Pickup','Cargo Van','Hatchback/Liftback/Notchback','Coupe','Wagon'].map(bodyType)`,['sedan','suv','pickup','van','hatchback','deportivo','suv']);
+eq(`['Sedan/Saloon','Sport Utility Vehicle (SUV)/Multi-Purpose Vehicle (MPV)','Pickup','Cargo Van','Hatchback/Liftback/Notchback','Coupe','Wagon'].map(bodyType)`,['sedan','suv','pickup','van','hatchback','deportivo','vagoneta']);
 eq(`['Pontiac Montana 1999','Nissan Versa','np300','Tsuru','CR-V 2010','Chevy'].map(guessType)`,['minivan','','pickup','','suv','hatchback']);
 eq(`['P0341','P0449','P0742','P0650','P0301','P0171','P0420','P0118','P0101','P0562','U0100','C0035','P0036','P1345','P0507','P0461'].map(zoneOf)`,['motor','tanque','transmision','cabina','encendido','motor','escape','enfriamiento','admision','bateria','computadora','frenos','escape','','admision','tanque']);
 // Escala de las gráficas
@@ -54,5 +54,6 @@ eq(`iaText(JSON.stringify({steps:[{type:'thought',summary:[{type:'text',text:'no
 eq(`[iaError(400,'{"reason":"API_KEY_INVALID"}'),iaError(429,''),iaError(0,''),iaError(503,''),iaError(400,'otra cosa'),iaError(403,'')]`,['clave','limite','red','otro','otro','clave']);
 eq(`iaClean('El auto de Ana López placas abc 123 VIN 1GMDX03EXXD123456 tel 55 1234-5678, la luz del tablero. Banana',['ABC-123','1GMDX03EXXD123456','5512345678',null,''],['Ana del López'])`,'El auto de [dato privado] [dato privado] placas [dato privado] VIN [dato privado] tel [dato privado], la luz del tablero. Banana');
 eq(`iaFmt('## T <b>\\n- **a** <img src=x>\\n2. b',s=>s.replace(/</g,'&lt;'))`,'<h4>T &lt;b></h4><p class="vi">• <b>a</b> &lt;img src=x></p><p class="vi">2. b</p>');
+eq(`iaChunk('{"index":1,"delta":{"text":"AI ","type":"text"},"event_type":"step.delta"}').text`,'AI ');eq(`iaChunk('{"delta":{"signature":"x","type":"thought_signature"},"event_type":"step.delta"}')`,{});eq(`iaChunk('{"error":{"code":"gateway_timeout"},"event_type":"error"}').error`,true);eq(`iaError(-1,'')`,'lento');
 eq(`JSON.parse(iaBody('m','low','x')).store`,false);
 console.log('Lector del escáner: bien');

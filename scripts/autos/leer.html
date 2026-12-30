@@ -1,0 +1,13 @@
+<!-- Lee los FBX originales y deja la geometría en window.autos. La abre convertir.js -->
+<script type="importmap">{"imports":{"three":"/npm/node_modules/three/build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import{FBXLoader}from'/npm/node_modules/three/examples/jsm/loaders/FBXLoader.js';
+const L=new FBXLoader(),autos={};
+for(const n of ['sedan','hatchback','suv','multivan','pickup','coupe','offroad','wagon']){const o=await L.loadAsync('/tum/models/import/'+n+'.fbx');o.updateMatrixWorld(true);
+  const g={body:[],optics:[],glass:[],wheel:[]},ruedas=[];
+  o.traverse(m=>{if(!m.isMesh)return;const e=m.geometry.clone().applyMatrix4(m.matrixWorld),p=e.attributes.position,q=e.attributes.normal,u=e.attributes.uv,mats=[].concat(m.material),W=/wheel/i.test(m.name);
+    const gr=e.groups.length?e.groups:[{start:0,count:p.count,materialIndex:0}];let mn=[9e9,9e9,9e9],mx=[-9e9,-9e9,-9e9];
+    for(const{start,count,materialIndex}of gr){const nm=mats[materialIndex].name.toLowerCase(),k=W?'wheel':nm.startsWith('optic')?'optics':nm.startsWith('glass')?'glass':'body';
+      for(let i=start;i<start+count;i+=3){if([0,1,2].some(j=>Math.abs(p.getX(i+j))>125))continue;for(let j=0;j<3;j++){const a=i+j,v=[-p.getZ(a)/100,p.getY(a)/100,p.getX(a)/100];g[k].push(...v,-q.getZ(a),q.getY(a),q.getX(a),u.getX(a),u.getY(a));v.forEach((x,d)=>{mn[d]=Math.min(mn[d],x);mx[d]=Math.max(mx[d],x)})}}}
+    if(W)ruedas.push({mn,mx})});
+  autos[n]={g,ruedas}}
+window.autos=autos;window.done=1</script>
