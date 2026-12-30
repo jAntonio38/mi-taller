@@ -292,6 +292,16 @@ public class Main extends Activity {
       try { l.write((c + "\r").getBytes(StandardCharsets.US_ASCII)); } catch (IOException e) { lost(l); }
     }
     @JavascriptInterface public void close() { ui.post(() -> { afterPermission = null; if (searching) { searching = false; bt.cancelDiscovery(); } drop(); }); }
+    /** Barras del teléfono del mismo color que la pantalla. */
+    @JavascriptInterface public void bar(boolean dark) {
+      ui.post(() -> {
+        android.view.Window w = getWindow();
+        w.setStatusBarColor(dark ? 0xFF4A0D12 : 0xFFF5F2F0);
+        w.setNavigationBarColor(dark ? 0xFF1C0E10 : 0xFFFFFFFF);
+        w.getDecorView().setSystemUiVisibility(dark ? 0 : android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        web.setBackgroundColor(dark ? 0xFF120809 : 0xFFF5F2F0);
+      });
+    }
     /** Consulta la base pública de la NHTSA. Solo acepta los 11 caracteres que describen el modelo. */
     @JavascriptInterface public void vin(String v) {
       if (!v.matches("[A-HJ-NPR-Z0-9]{11}")) return;

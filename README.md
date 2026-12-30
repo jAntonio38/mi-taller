@@ -42,6 +42,9 @@ ninguna marca. Usa [three.js](https://threejs.org) 0.160 (licencia MIT), incluid
 `helpers/vin.js` consulta [vPIC](https://vpic.nhtsa.dot.gov/api/), la base pública de la NHTSA, solo con los primeros 11
 caracteres del VIN: el número de serie de cada auto no sale del teléfono.
 
+Los logos de `components/brands.js` vienen de [Simple Icons](https://simpleicons.org) y son marcas de sus dueños; solo se usan para
+reconocer el auto. Las marcas que no están llevan una insignia con su inicial.
+
 ## Probar sin publicar
 
 El trabajo en curso va en la rama `pruebas`, que no publica nada. `PRUEBA=7a ./android/build.sh` hace `MiTaller-Prueba.apk`,

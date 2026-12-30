@@ -1,5 +1,5 @@
-/* Tablero y conexión: siempre de noche, para verse bien dentro del auto */
-.dash,.con{background:radial-gradient(120% 80% at 50% 0,#4a0d12 0,#210a0d 48%,#120708 100%);color:#fff;border-radius:24px;padding:16px;overflow:hidden;position:relative}
+/* Tablero y conexión: van directo sobre el fondo .noche, sin recuadro */
+.dash,.con{color:#fff;position:relative}
 .dash-top{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:15px}.dash-top span:not(.vivo){color:#e0bfba;overflow-wrap:anywhere}
 .dash-top em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;color:#a9dcb8}.dash-top em.on{background:#ffc21a;color:#3a1500;border-radius:20px;padding:2px 10px}
 .vivo{width:10px;height:10px;border-radius:50%;background:#57e389;animation:vivo 1.6s infinite}@keyframes vivo{50%{opacity:.35}}
@@ -27,18 +27,17 @@
 .con-t{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:8px 0 14px}
 .con ol{list-style:none;display:flex;padding:0;margin:0;gap:8px}.con li{flex:1;margin:0;padding-top:8px;border-top:4px solid #ffffff26;font-size:15px;color:#d9b5b0;transition:border-color .3s,color .3s}
 .con[data-ph="0"] li:nth-child(1),.con[data-ph="1"] li:nth-child(-n+2),.con[data-ph="2"] li,.con[data-ph="3"] li{border-color:#ffc21a;color:#fff}
-.libre{display:flex;gap:12px;align-items:center;background:light-dark(#e6f4ea,#173322);color:light-dark(#14522b,#a9e5bd);border-radius:14px;padding:14px 16px;font-weight:600}.libre svg{width:34px;flex:none}.libre path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;animation:palomita .6s ease-out}@keyframes palomita{from{stroke-dashoffset:60}}
+.libre{display:flex;gap:12px;align-items:center;background:#1d4a2e;color:#c4f2d3;border-radius:14px;padding:14px 16px;font-weight:600}.libre svg{width:34px;flex:none}.libre path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;animation:palomita .6s ease-out}@keyframes palomita{from{stroke-dashoffset:60}}
 .secs{display:flex;gap:4px;background:#ffffff14;border-radius:24px;padding:4px;margin-top:12px}.secs button{flex:1;min-height:44px;padding:6px;border:0;border-radius:20px;background:none;color:#e0bfba;font-size:16px}.secs [aria-pressed=true]{background:#fff;color:#4a0d12}
 .tile.ancho{grid-column:1/-1}.tile.ancho i{display:none}
-.mon{list-style:none;padding:0;margin:10px 0}.mon li{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;margin:0}.mon b{color:light-dark(#14522b,#a9e5bd);flex:none}.mon .falta b{color:var(--redt)}
+.mon{list-style:none;padding:0;margin:10px 0}.mon li{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;margin:0}.mon b{color:#8fdcaa;flex:none}.mon .falta b{color:var(--redt)}
 .cong{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0 0}.cong div{min-width:0}.cong dt{font-size:14px;color:var(--mut)}.cong dd{margin:0;font-weight:600}
-@supports not (color:light-dark(#fff,#000)){.mon b{color:#14522b}.libre{background:#e6f4ea;color:#14522b}}
 .ub-bar{height:12px;border-radius:12px;background:var(--line);overflow:hidden;margin:10px 0}.ub-bar i{display:block;height:100%;background:var(--red);transition:width .2s}
 @media(prefers-reduced-motion:reduce){.con *,.vivo,.libre path{animation:none!important}}
 .code .x{width:44px;min-height:44px;padding:0}
 /* Vista del auto en 3D */
 .dash:not([data-sec=auto]) .caja3d,.dash:not([data-sec=auto]) #carinfo,.dash[data-sec=auto] .halo,.dash[data-sec=auto] .trace{display:none}
-.auto3d{position:relative;height:clamp(230px,66vw,360px);margin:4px -16px 0;touch-action:pan-y}.auto3d canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.auto3d .plano{display:block;height:100%;margin:auto}
+.auto3d{position:relative;height:clamp(250px,72vw,400px);margin:0 calc(-1*max(16px,3vw));touch-action:pan-y}.auto3d canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.auto3d .plano{display:block;height:100%;margin:auto}
 .zonas{position:absolute;inset:0;overflow:hidden;pointer-events:none}.zonas button{visibility:hidden;position:absolute;left:0;top:0;pointer-events:auto;min-height:32px;padding:4px 10px;border-radius:16px;border:0;background:#fff;color:#8f0e13;font-size:14px;white-space:nowrap}.zonas .sel{background:#ffc21a;color:#3a1500}
 #carinfo h3{font-size:27px;margin-top:4px}#carinfo p{color:#e0bfba}#carinfo .row{margin-top:10px}#carinfo button{background:#ffffff14;border-color:#ffffff33;color:#fff;font-size:16px;min-height:44px;padding:8px 14px}#carinfo [aria-pressed=true]{background:#fff;color:#4a0d12}
 #carinfo dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 14px;margin:14px 0 0}#carinfo dl div{min-width:0}#carinfo dt{font-size:14px;color:#e0bfba}#carinfo dd{margin:0;font-weight:600;overflow-wrap:anywhere}
@@ -53,4 +52,14 @@
 .tira{margin-top:14px}.tira p{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tira p i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}.tira p b{flex:none;font:700 27px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tira canvas{display:block;width:100%;height:96px;background:#ffffff0a;border-radius:10px;margin-top:4px}
 .graf input[type=range]{padding:0;background:none;border:0;accent-color:#ffc21a;margin-top:12px}.tcur{margin:0}.tcur b{font:700 32px/1 "Barlow Condensed",sans-serif}.graf .row{margin-top:8px}
 .secs button{font-size:15px;padding:6px 2px}
-.mon .falta b{color:light-dark(#8a5200,#ffcf7a)}@supports not (color:light-dark(#fff,#000)){.mon .falta b{color:#8a5200}}
+.mon .falta b{color:#ffcf7a}/* Nombre del auto con su marca */
+.quien{display:flex;gap:12px;align-items:center;margin-top:2px}.quien h3{font-size:29px;margin:0!important}
+#carinfo .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}#carinfo .btns button{width:100%}
+#carinfo details{background:#ffffff0f;border-radius:18px;padding:0 14px}#carinfo details[open]{padding-bottom:14px}#carinfo summary{padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+/* Qué se grafica */
+.que{display:flex;align-items:center;gap:10px;background:#ffffff0f;border-radius:18px;padding:10px 10px 10px 14px;margin-top:18px}.que p{flex:1;margin:0!important;font-weight:600;line-height:1.35}.que p span{display:block;font-size:14px;font-weight:400;color:#e0bfba}
+.hoja h3{font-size:26px}.hoja h4{font-size:18px;color:#ffc21a;margin:18px 0 8px}.hoja .op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hoja .op button{justify-content:space-between;background:#ffffff12;border-color:transparent;color:#fff;font-size:16px;text-align:left;padding:10px 14px;min-height:54px}.hoja .op button::after{content:"";width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #ffffff59}.hoja .op [aria-pressed=true]{background:#fff;color:#1d1917}.hoja .op [aria-pressed=true]::after{border:6px solid #b3161b;background:#fff}.hoja .op button:disabled{opacity:.4}.hoja .next{position:sticky;bottom:0}
+/* El piso del 3D se desvanece en el fondo */
+.auto3d canvas{-webkit-mask-image:linear-gradient(#000 70%,transparent 99%);mask-image:linear-gradient(#000 70%,transparent 99%)}
+.hoja>div{scroll-padding-bottom:90px}.hoja .next{margin-top:22px;box-shadow:0 0 0 12px #241214}

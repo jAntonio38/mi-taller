@@ -10,6 +10,7 @@ const CHANGELOG=[
     'Datos del auto por su VIN: marca, modelo, año, motor y más. Se pueden pasar a la orden con un toque.',
     'Sección «Gráfica»: hasta tres datos a la vez, en tiempo real.',
     'Grabaciones: marca el momento de la falla, guárdala en la orden y revísala después.',
+    'Diseño nuevo: el escáner es una sola pantalla, con menús más claros y el logo de cada marca.',
     'La verificación se explica mejor: pendiente no significa falla.']],
   ['6','30 dic 2026',[
     'Número de serie (VIN) también en autos General Motors de los noventa y principios de los dos mil. Si el auto no lo entrega, la app lo dice.',
