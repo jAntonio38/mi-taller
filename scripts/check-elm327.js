@@ -56,4 +56,9 @@ eq(`iaClean('El auto de Ana López placas abc 123 VIN 1GMDX03EXXD123456 tel 55 1
 eq(`iaFmt('## T <b>\\n- **a** <img src=x>\\n2. b',s=>s.replace(/</g,'&lt;'))`,'<h4>T &lt;b></h4><p class="vi">• <b>a</b> &lt;img src=x></p><p class="vi">2. b</p>');
 eq(`iaChunk('{"index":1,"delta":{"text":"AI ","type":"text"},"event_type":"step.delta"}').text`,'AI ');eq(`iaChunk('{"delta":{"signature":"x","type":"thought_signature"},"event_type":"step.delta"}')`,{});eq(`iaChunk('{"error":{"code":"gateway_timeout"},"event_type":"error"}').error`,true);eq(`iaError(-1,'')`,'lento');
 eq(`JSON.parse(iaBody('m','low','x')).store`,false);
+// Motos
+const M=t=>`${JSON.stringify(t)}.map(guessType)`;
+eq(M(['Italika FT150 2022','Italika DM200','Italika WS150','Honda CGL 125','Yamaha R15','Bajaj Pulsar NS200','Honda Navi','Suzuki V-Strom 650','Harley Davidson Sportster','Honda XR250 Tornado','Kawasaki Ninja 400','Vento Nitrox 250','moto']),['m-trabajo','m-cross','m-motoneta','m-trabajo','m-deportiva','m-naked','m-motoneta','m-aventura','m-custom','m-cross','m-deportiva','m-trabajo','m-trabajo']);
+eq(M(['Volkswagen Vento 2016','Chevrolet Tornado 2012','Nissan Versa 2015','Dodge Avenger 2010','Nissan 370Z','Mazda CX-5','Honda CR-V','Subaru WRX','Ford F-150','Pontiac Montana 1999','Volkswagen Jetta','Jeep Wrangler','Ram 700','Lexus GS 300','Honda Odyssey Elite','Dodge Shadow','Suzuki Swift','BMW 320i','Nissan March MT 2014','Chevrolet C3500','Fiat Mobi','Ford Fusion','Audi TT','Mercedes C200']).replace('.map(guessType)','.map(guessType).filter(x=>x.startsWith("m-"))'),[]);
+eq(`['Motorcycle - Scooter','Motorcycle - Sport','Motorcycle - Standard','Motorcycle - Cruiser','Motorcycle - Dual Sport / Adventure / Supermoto / On/Off-road'].map(bodyType)`,['m-motoneta','m-deportiva','m-trabajo','m-custom','m-cross']);
 console.log('Lector del escáner: bien');

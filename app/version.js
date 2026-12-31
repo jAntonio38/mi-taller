@@ -5,6 +5,10 @@ const REPO='';
 const PRUEBA='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
+  ['8','en prueba',[
+    'Motos en 3D: de trabajo, motoneta, deportiva, naked, doble propósito, aventura y custom. Se ven por dentro, con su motor, bujía, cadena y demás.',
+    'Elige «Auto» o «Moto» antes de conectar. Si escribes el modelo, la app casi siempre lo reconoce sola.',
+    'La voz, los textos y la IA también hablan de motos.']],
   ['7','30 dic 2026',[
     'El auto en 3D, con nueve tipos de carrocería: se gira con el dedo y se ve por dentro, con la zona de cada falla iluminada.',
     'Datos del auto por su VIN: marca, modelo, año, motor y más. Se pueden pasar a la orden con un toque.',
@@ -47,6 +51,7 @@ const CHANGELOG=[
 const LICENCIAS=[
   ['Modelos 3D de los autos','«Generic passenger car pack» de Comrade1280 (sketchfab.com/comrade1280). Se modificaron: se convirtieron de formato, se redujeron las texturas, y se cambian el color, los asientos y las placas.','Creative Commons Atribución 4.0','https://creativecommons.org/licenses/by/4.0/deed.es'],
   ['Página original de los modelos','Sketchfab, publicados en 2017.','Ver los modelos','https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5'],
+  ['Modelos 3D de las motos','Biblioteca gratuita de Mint (mint.gg). Se redujeron y se les puede cambiar el color.','CC0 1.0, dominio público','https://creativecommons.org/publicdomain/zero/1.0/deed.es'],
   ['three.js 0.160','Dibuja los autos en 3D. © 2010-2023 three.js authors.','Licencia MIT','https://github.com/mrdoob/three.js/blob/r160/LICENSE'],
   ['Barlow y Baloo 2','Tipos de letra. Barlow es de Jeremy Tribby; Baloo 2, de Ek Type.','SIL Open Font License 1.1','https://openfontlicense.org'],
   ['Simple Icons','Dibujos de los logos de marcas.','CC0 1.0','https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md'],

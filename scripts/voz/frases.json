@@ -278,5 +278,53 @@
  {
   "key": "iaerror",
   "say": "No pude hacer la consulta. Intenta otra vez."
+ },
+ {
+  "key": "m-conectado",
+  "say": "Moto conectada."
+ },
+ {
+  "key": "m-nocontesta",
+  "say": "La moto no contesta. Revisa que el switch esté abierto."
+ },
+ {
+  "key": "m-reconocido",
+  "say": "Reconocí esta moto. Ya está en el taller."
+ },
+ {
+  "key": "m-sinfallas",
+  "say": "La moto no tiene fallas guardadas."
+ },
+ {
+  "key": "m-limpio",
+  "say": "Fallas borradas. La moto quedó limpia."
+ },
+ {
+  "key": "m-noborro",
+  "say": "La moto no aceptó borrar las fallas."
+ },
+ {
+  "key": "m-computadora",
+  "say": "Buscando la computadora de la moto."
+ },
+ {
+  "key": "m-datos",
+  "say": "Ya tengo los datos de la moto."
+ },
+ {
+  "key": "m-z-computadora",
+  "say": "Falla en la computadora de la moto."
+ },
+ {
+  "key": "m-registrado",
+  "say": "Moto registrada."
+ },
+ {
+  "key": "m-listo",
+  "say": "Moto lista para entregar."
+ },
+ {
+  "key": "m-z-cabina",
+  "say": "Falla en el tablero."
  }
 ]

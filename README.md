@@ -39,6 +39,7 @@ Abre `index.html` en el navegador para verla. `npm run check` comprueba el lecto
 `components/Car3D.js` muestra modelos genéricos por tipo de carrocería, sin marca. Vienen de «Generic passenger car pack» de
 Comrade1280 (CC BY 4.0, con crédito en Ajustes → Licencias y en `static/autos/LICENCIA.txt`). `scripts/autos/` los convierte de FBX a
 `static/autos/*.js`, con texturas incluidas, para usarlos sin internet; cada uno se lee la primera vez que se necesita.
+Las motos (`m-*.js`) son de la biblioteca de Mint (CC0) y se preparan con `scripts/autos/motos.py` y `motos.js`.
 
 `helpers/vin.js` consulta [vPIC](https://vpic.nhtsa.dot.gov/api/), la base pública de la NHTSA, solo con los primeros 11
 caracteres del VIN: el número de serie de cada auto no sale del teléfono.
@@ -52,7 +53,7 @@ Antes de enviar se quitan de lo escrito las placas, el VIN, el teléfono y el no
 
 ## La voz
 
-Son 70 frases grabadas con ElevenLabs en dos voces, «Leticia» y «Juan», en `static/voz/`. Se reproducen sin internet y sin
+Son 82 frases grabadas con ElevenLabs en dos voces, «Leticia» y «Juan», en `static/voz/`. Se reproducen sin internet y sin
 gastar créditos. Para agregar o cambiar frases: se editan en `scripts/voz/frases.json`, se graban seguidas con
 `<break time="1.5s" />` entre ellas y se cortan con `scripts/voz/cortar.py`.
 

@@ -6,3 +6,8 @@ Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0), https://cr
 Cambios: conversion de FBX a un formato propio (scripts/autos/), texturas reducidas a 1024 px y en gris donde hay pintura para
 poder cambiar el color, asientos, tablero y placas agregados, y ventanas laterales cerradas en la version de tipo van.
 El autor no respalda esta app ni su uso.
+
+Motos (archivos m-*.js): biblioteca gratuita de Mint, https://mint.gg/free-3d-models
+Licencia: CC0 1.0 Universal (dominio publico), https://creativecommons.org/publicdomain/zero/1.0/
+Modelos: red-commuter-motorcycle, modern-commuter-scooter, blue-street-motorbike, naked-street-motorcycle, blue-motocross-bike,
+adventure-touring-motorcycle y black-cruiser-motorcycle. Cambios: menos triangulos, texturas reducidas, color y placa editables.
