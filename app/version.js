@@ -5,7 +5,7 @@ const REPO='';
 const PRUEBA='';
 // Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub.
 const CHANGELOG=[
-  ['8','en prueba',[
+  ['8','1 ene 2027',[
     'Motos en 3D: de trabajo, motoneta, deportiva, naked, doble propósito, aventura y custom. Se ven por dentro, con su motor, bujía, cadena y demás.',
     'Elige «Auto» o «Moto» antes de conectar. Si escribes el modelo, la app casi siempre lo reconoce sola.',
     'La voz, los textos y la IA también hablan de motos.']],
